@@ -292,25 +292,26 @@
         </div>
       </div>
 
-      <!-- Kartu Laporkan Kegiatan Hari Ini -->
-      <button onclick="window.openAktivitasHarianView()" type="button"
-        class="w-full bg-white rounded-2xl card-elevated border border-slate-100 p-4 sm:p-5 flex items-center justify-between text-left hover:bg-slate-50/80 active:scale-[0.99] transition-all cursor-pointer group">
-        <div class="pr-3">
-          <h3 class="font-display text-base sm:text-lg font-bold text-slate-800 group-hover:text-[#0F3562] transition-colors">
-            Laporkan Kegiatan Hari Ini
-          </h3>
-          <p class="text-xs sm:text-sm text-slate-400 leading-relaxed mt-1">
-            Jangan lupa untuk selalu laporkan pekerjaanmu setiap harian.
-          </p>
-          <div id="beranda-aktivitas-badge" class="hidden mt-2 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-semibold">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-            <span id="beranda-aktivitas-badge-text">0 kegiatan dilaporkan hari ini</span>
+      <!-- Kartu Laporkan Kegiatan Hari Ini (Otomatis disembunyikan jika hari ini sudah dilaporkan) -->
+      <div id="beranda-card-laporkan" onclick="window.openAktivitasHarianView()"
+        class="bg-white rounded-2xl border border-slate-100 p-4 shadow-xs hover:border-[#148296]/40 hover:shadow-md active:scale-[0.99] transition-all flex items-center justify-between gap-3 cursor-pointer">
+        <div class="flex items-center gap-3.5 min-w-0">
+          <div class="w-11 h-11 rounded-2xl bg-[#0F3562]/10 text-[#0F3562] flex items-center justify-center flex-shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h3 class="font-display text-sm sm:text-base font-bold text-slate-800 truncate">Laporkan Kegiatan Hari Ini</h3>
+            <p class="text-[11px] sm:text-xs text-slate-500 leading-snug mt-0.5 line-clamp-2">
+              Jangan lupa untuk selalu laporkan pekerjaanmu setiap harian.
+            </p>
           </div>
         </div>
-        <svg class="w-5 h-5 text-slate-400 group-hover:text-[#0F3562] group-hover:translate-x-0.5 transition-all flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <svg class="w-5 h-5 text-slate-400 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
         </svg>
-      </button>
+      </div>
 
       <!-- Rekap Presensi Section -->
       <div>
@@ -332,620 +333,64 @@
   </div>
 
   <!-- ======================================================================= -->
-  <!-- VIEW 1B: AKTIVITAS HARIAN                                               -->
+  <!-- VIEW 1B: AKTIVITAS HARIAN (TAMBAH / EDIT LAPORAN KEGIATAN)              -->
   <!-- ======================================================================= -->
-  <div id="view-aktivitas-harian" class="hidden w-full max-w-lg mx-auto flex-1 flex flex-col justify-between bg-[#F4F7FA] animate-fade-up">
-    <div>
-      <!-- Top App Bar Navy -->
-      <div class="bg-[#0F3562] text-white px-4 py-3.5 flex items-center gap-3 sticky top-0 z-30 shadow-sm">
-        <button onclick="window.switchMainTab('beranda')" type="button" class="p-1.5 rounded-xl hover:bg-white/10 transition-colors cursor-pointer">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
-          </svg>
-        </button>
-        <h2 class="font-display text-base sm:text-lg font-bold">Aktivitas Harian</h2>
-      </div>
-
-      <!-- Area Form Putih Atas -->
-      <div class="bg-white px-5 pt-5 pb-6 border-b border-slate-200/80 shadow-2xs">
-        <p class="text-sm sm:text-[15px] text-slate-600 leading-relaxed mb-4">
-          Ceritakan aktivitas kerja Anda hari ini dengan singkat dan jelas.
-        </p>
-
-        <form id="form-aktivitas-harian" onsubmit="event.preventDefault(); window.submitAktivitasHarian();" class="space-y-4">
-          <!-- Input Judul Aktivitas -->
-          <div>
-            <input type="text" id="input-judul-aktivitas" maxlength="120" required
-              placeholder="Judul Aktivitas"
-              class="w-full px-4 py-3.5 text-sm text-slate-800 placeholder-slate-400 bg-white border border-slate-300 rounded-xl focus:border-[#0F3562] focus:ring-2 focus:ring-[#0F3562]/15 outline-none transition-all">
-          </div>
-
-          <!-- Textarea Detail Aktivitas Harian + Counter 0/500 -->
-          <div class="relative border border-slate-300 rounded-xl bg-white focus-within:border-[#0F3562] focus-within:ring-2 focus-within:ring-[#0F3562]/15 transition-all">
-            <textarea id="input-detail-aktivitas" rows="5" maxlength="500" required
-              oninput="window.updateAktivitasCharCounter()"
-              placeholder="Detail Aktivitas Harian"
-              class="w-full px-4 pt-3.5 pb-8 text-sm text-slate-800 placeholder-slate-400 bg-transparent rounded-xl outline-none resize-none"></textarea>
-            <span id="aktivitas-char-counter" class="absolute bottom-2.5 right-3.5 text-xs font-medium text-slate-400 tabular-nums pointer-events-none">
-              0/500
-            </span>
-          </div>
-        </form>
-      </div>
-
-      <!-- Daftar Aktivitas yang Sudah Dilaporkan Hari Ini -->
-      <div id="aktivitas-today-section" class="px-4 pt-5 pb-4">
-        <div class="flex items-center justify-between mb-2.5 px-1">
-          <h3 class="font-display text-xs font-bold uppercase tracking-wider text-slate-500">Laporan Aktivitas Hari Ini</h3>
-          <span id="aktivitas-today-date" class="text-[11px] font-medium text-slate-400">-</span>
-        </div>
-        <div id="aktivitas-today-list" class="space-y-2.5">
-          <div class="bg-white rounded-2xl border border-slate-200/80 p-4 text-center text-xs text-slate-400">
-            Belum ada laporan aktivitas untuk hari ini.
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Bottom Sticky Action Bar: Tombol Simpan Aktivitas -->
-    <div class="sticky bottom-16 z-20 bg-white border-t border-slate-200 px-4 py-3.5 shadow-[0_-4px_12px_rgba(15,53,98,0.04)]">
-      <button id="btn-simpan-aktivitas" onclick="window.submitAktivitasHarian()" type="button"
-        class="w-full py-3.5 px-5 rounded-xl bg-[#0F3562] hover:bg-[#0b284b] active:scale-[0.99] text-white font-display font-bold text-sm sm:text-base shadow-md transition-all cursor-pointer disabled:opacity-60">
-        Simpan Aktivitas
-      </button>
-    </div>
-  </div>
-
-  <!-- ======================================================================= -->
-  <!-- VIEW 2: REKAP PRESENSI / LIHAT SEMUA                                    -->
-  <!-- ======================================================================= -->
-  <div id="view-rekap-semua" class="hidden w-full max-w-lg mx-auto flex-1 animate-fade-up">
+  <div id="view-aktivitas-harian" class="hidden w-full max-w-lg mx-auto flex-1 animate-fade-up">
     <!-- Top App Bar -->
-    <div class="bg-[#0F3562] text-white px-4 py-3.5 flex items-center justify-between sticky top-0 z-30 shadow-sm">
-      <div class="flex items-center gap-3">
-        <button onclick="window.switchMainTab('beranda')" type="button" class="p-1.5 rounded-xl hover:bg-white/10 transition-colors cursor-pointer">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
-          </svg>
-        </button>
-        <h2 class="font-display text-base sm:text-lg font-bold">Rekap Presensi</h2>
-      </div>
-      <button onclick="window.printRekapReport()" type="button" title="Cetak Rekap"
-        class="p-2 rounded-xl hover:bg-white/10 transition-colors cursor-pointer">
-        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-          <path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/>
-        </svg>
-      </button>
-    </div>
-
-    <div class="p-4 space-y-4">
-      <!-- Dropdown Pemilih Bulan -->
-      <div class="bg-white rounded-xl border border-slate-200 px-3.5 py-2.5 flex items-center gap-3 shadow-2xs">
-        <svg class="w-5 h-5 text-slate-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-        </svg>
-        <select id="select-rekap-month" onchange="window.onChangeRekapMonth()"
-          class="w-full bg-transparent text-sm font-semibold text-slate-800 outline-none cursor-pointer">
-          <option value="ALL">Semua Periode</option>
-        </select>
-      </div>
-
-      <!-- Tombol Lihat Laporan Bulanan -->
-      <button onclick="window.openMonthlyReportView()" type="button"
-        class="w-full py-3.5 px-4 rounded-xl bg-[#184377] hover:bg-[#11335c] text-white font-semibold text-sm flex items-center justify-center gap-2.5 shadow-sm transition-all cursor-pointer">
-        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-          <path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zM9 17H7v-5h2v5zm4 0h-2V9h2v8zm4 0h-2v-3h2v3zm-4-8V3.5L18.5 9H13z"/>
-        </svg>
-        <span>Lihat Laporan Bulanan</span>
-      </button>
-
-      <!-- List Riwayat Bulan Terpilih -->
-      <div id="rekap-semua-list" class="bg-white rounded-2xl border border-slate-100 divide-y divide-slate-100 overflow-hidden shadow-xs">
-        <div class="p-6 text-center text-xs text-slate-400">Belum ada data presensi.</div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ======================================================================= -->
-  <!-- VIEW 3: LAPORAN PRESENSI BULANAN                                        -->
-  <!-- ======================================================================= -->
-  <div id="view-laporan-bulanan" class="hidden w-full max-w-lg mx-auto flex-1 animate-fade-up">
-    <!-- Top App Bar -->
-    <div class="bg-[#0F3562] text-white px-4 py-3.5 flex items-center justify-between sticky top-0 z-30 shadow-sm">
-      <div class="flex items-center gap-3 min-w-0">
-        <button onclick="window.handleLihatSemua()" type="button" class="p-1.5 rounded-xl hover:bg-white/10 transition-colors cursor-pointer">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
-          </svg>
-        </button>
-        <h2 class="font-display text-base sm:text-lg font-bold truncate">Laporan Presensi Bulanan</h2>
-      </div>
-      <button onclick="window.printRekapReport()" type="button" title="Cetak Laporan Bulanan"
-        class="p-2 rounded-xl hover:bg-white/10 transition-colors cursor-pointer flex-shrink-0">
-        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-          <path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/>
-        </svg>
-      </button>
-    </div>
-
-    <!-- Subheader Bulan -->
-    <div class="bg-white px-5 py-3 border-b border-slate-100">
-      <p id="laporan-bulan-label" class="text-sm font-semibold text-slate-800">Periode Aktif</p>
-    </div>
-
-    <!-- Grid Kartu Aktivitas Presensi -->
-    <div class="bg-white p-5 mt-2 border-y border-slate-100">
-      <h3 class="font-display text-base font-bold text-slate-800">Aktivitas Presensi</h3>
-      <p class="text-xs text-slate-500 mt-0.5 mb-4">Hasil rekap presensimu selama periode terpilih.</p>
-
-      <div class="grid grid-cols-3 gap-2.5">
-        <div class="border border-slate-200/90 rounded-xl p-3.5 bg-white">
-          <p id="stat-harian" class="font-display text-xl font-bold text-slate-800">0</p>
-          <p class="text-[11px] text-slate-500 mt-1">Presensi Harian</p>
-        </div>
-        <div class="border border-slate-200/90 rounded-xl p-3.5 bg-white">
-          <p id="stat-ojt" class="font-display text-xl font-bold text-[#148296]">0</p>
-          <p class="text-[11px] text-slate-500 mt-1">Presensi OJT</p>
-        </div>
-        <div class="border border-slate-200/90 rounded-xl p-3.5 bg-white">
-          <p id="stat-tepat" class="font-display text-xl font-bold text-emerald-600">0</p>
-          <p class="text-[11px] text-slate-500 mt-1">Tepat Waktu</p>
-        </div>
-        <div class="border border-slate-200/90 rounded-xl p-3.5 bg-white">
-          <p id="stat-terlambat" class="font-display text-xl font-bold text-amber-600">0</p>
-          <p class="text-[11px] text-slate-500 mt-1">Terlambat</p>
-        </div>
-        <div class="border border-slate-200/90 rounded-xl p-3.5 bg-white">
-          <p id="stat-selesai" class="font-display text-xl font-bold text-slate-800">0</p>
-          <p class="text-[11px] text-slate-500 mt-1">Selesai Pulang</p>
-        </div>
-        <div class="border border-slate-200/90 rounded-xl p-3.5 bg-white">
-          <p id="stat-belum-pulang" class="font-display text-xl font-bold text-slate-800">0</p>
-          <p class="text-[11px] text-slate-500 mt-1">Belum Pulang</p>
-        </div>
-        <div class="border border-slate-200/90 rounded-xl p-3.5 bg-white">
-          <p id="stat-total-hari" class="font-display text-xl font-bold text-[#0F3562]">0</p>
-          <p class="text-[11px] text-slate-500 mt-1">Total Hari Hadir</p>
-        </div>
-        <div class="border border-slate-200/90 rounded-xl p-3.5 bg-white">
-          <p class="font-display text-xl font-bold text-slate-400">0</p>
-          <p class="text-[11px] text-slate-500 mt-1">Izin / Sakit</p>
-        </div>
-        <div class="border border-slate-200/90 rounded-xl p-3.5 bg-white">
-          <p class="font-display text-xl font-bold text-slate-400">0</p>
-          <p class="text-[11px] text-slate-500 mt-1">Tidak Hadir</p>
-        </div>
-      </div>
-    </div>
-
-    <!-- Ringkasan Kehadiran Pelatihan -->
-    <div class="bg-white p-5 mt-2 border-y border-slate-100">
-      <h3 class="font-display text-base font-bold text-slate-800">Rekapitulasi Kehadiran Pelatihan</h3>
-      <p class="text-xs text-slate-500 mt-0.5 mb-4">Akumulasi jam pelatihan & persentase kedisiplinan peserta.</p>
-
-      <div class="divide-y divide-slate-100 text-xs sm:text-sm">
-        <div class="py-3 flex items-center justify-between">
-          <span class="text-slate-500">Total Kehadiran Aktif</span>
-          <span id="lap-total-hari" class="font-bold text-slate-800">0 Hari</span>
-        </div>
-        <div class="py-3 flex items-center justify-between">
-          <span class="text-slate-500">Akumulasi Jam Pelatihan</span>
-          <span id="lap-total-jam" class="font-bold text-[#0F3562]">0 jam 0 menit</span>
-        </div>
-        <div class="py-3 flex items-center justify-between">
-          <span class="text-slate-500">Tingkat Ketepatan Waktu</span>
-          <span id="lap-persen-tepat" class="font-bold text-emerald-600">0%</span>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ======================================================================= -->
-  <!-- VIEW 4: DETAIL PRESENSI                                                 -->
-  <!-- ======================================================================= -->
-  <div id="view-detail-presensi" class="hidden w-full max-w-lg mx-auto flex-1 animate-fade-up">
     <div class="bg-[#0F3562] text-white px-4 py-3.5 flex items-center gap-3 sticky top-0 z-30 shadow-sm">
-      <button onclick="window.backFromDetailView()" type="button" class="p-1.5 rounded-xl hover:bg-white/10 transition-colors cursor-pointer">
+      <button onclick="window.backFromAktivitasView()" type="button" class="p-1.5 rounded-xl hover:bg-white/10 transition-colors cursor-pointer">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
         </svg>
       </button>
-      <h2 class="font-display text-base sm:text-lg font-bold">Detail Presensi</h2>
+      <h2 id="aktivitas-form-header-title" class="font-display text-base sm:text-lg font-bold">Aktivitas Harian</h2>
     </div>
 
-    <div class="bg-white divide-y divide-slate-100 text-xs sm:text-sm shadow-sm">
-      <div class="p-5 space-y-3">
-        <div class="grid grid-cols-3 gap-2">
-          <span class="text-slate-400">Hari, Tanggal</span>
-          <span id="det-tanggal" class="col-span-2 font-semibold text-slate-800">-</span>
-        </div>
-        <div class="grid grid-cols-3 gap-2">
-          <span class="text-slate-400">Sistem Kerja</span>
-          <span id="det-jenis-presensi" class="col-span-2 font-semibold text-slate-800">-</span>
-        </div>
-        <div class="grid grid-cols-3 gap-2">
-          <span class="text-slate-400">Status & Durasi</span>
-          <span id="det-status" class="col-span-2 font-semibold text-slate-800">-</span>
-        </div>
-      </div>
-
-      <div class="p-5 grid grid-cols-2 gap-4">
-        <div>
-          <p class="text-xs text-slate-400">Waktu Masuk</p>
-          <p id="det-waktu-masuk" class="font-display text-base font-bold text-emerald-600 mt-1">--:--</p>
-        </div>
-        <div>
-          <p class="text-xs text-slate-400">Waktu Pulang</p>
-          <p id="det-waktu-pulang" class="font-display text-base font-bold text-rose-500 mt-1">--:--</p>
-        </div>
-      </div>
-
-      <!-- Lokasi Masuk & Lokasi Pulang -->
-      <div class="p-5 grid grid-cols-2 gap-4">
-        <div>
-          <p class="text-xs text-slate-400">Lokasi Masuk</p>
-          <p id="det-lokasi-masuk" class="font-medium text-slate-800 mt-1 text-xs leading-relaxed break-words">-</p>
-        </div>
-        <div>
-          <p class="text-xs text-slate-400">Lokasi Pulang</p>
-          <p id="det-lokasi-pulang" class="font-medium text-slate-800 mt-1 text-xs leading-relaxed break-words">-</p>
-        </div>
-      </div>
-
-      <div class="p-5">
-        <p class="text-xs text-slate-400">Program Pelatihan</p>
-        <p id="det-program" class="font-medium text-slate-800 mt-1 leading-relaxed">-</p>
-      </div>
-
-      <div class="p-5 grid grid-cols-2 gap-4">
-        <div>
-          <p class="text-xs text-slate-400 mb-2">Foto Masuk</p>
-          <div id="det-foto-in-box" class="w-full h-36 rounded-xl bg-slate-100 border border-slate-200 overflow-hidden flex items-center justify-center text-xs text-slate-400">
-            Tidak ada foto
-          </div>
-        </div>
-        <div>
-          <p class="text-xs text-slate-400 mb-2">Foto Pulang</p>
-          <div id="det-foto-out-box" class="w-full h-36 rounded-xl bg-slate-100 border border-slate-200 overflow-hidden flex items-center justify-center text-xs text-slate-400">
-            Belum pulang
-          </div>
-        </div>
-      </div>
-
-      <div class="p-5 grid grid-cols-2 gap-4">
-        <div id="det-ttd-in-box" class="text-xs text-slate-500">TTD Masuk: -</div>
-        <div id="det-ttd-out-box" class="text-xs text-slate-500">TTD Pulang: -</div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ======================================================================= -->
-  <!-- VIEW 5: AKUN / FOOTER USER + UPDATE PROFILE PHOTO                       -->
-  <!-- ======================================================================= -->
-  <div id="view-user" class="hidden w-full max-w-lg mx-auto flex-1 animate-fade-up">
-    <div class="bg-[#0F3562] text-white px-5 py-4 sticky top-0 z-30 shadow-sm">
-      <h2 class="font-display text-lg font-bold">Akun</h2>
-    </div>
-
-    <!-- Kartu Profil Utama dengan Avatar & Tombol Ganti Foto -->
-    <div class="bg-white p-5 flex items-center gap-4 border-b border-slate-100">
-      <div class="relative flex-shrink-0">
-        <div id="akun-avatar-wrapper" class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-slate-200 border-2 border-[#0F3562]/20 flex items-center justify-center overflow-hidden shadow-xs">
-          <img id="akun-user-avatar-img" src="" alt="Foto Profil"
-            onerror="window.handleAvatarImgError('akun')"
-            class="hidden w-full h-full object-cover">
-          <svg id="akun-user-avatar-placeholder" class="w-10 h-10 sm:w-12 sm:h-12 text-slate-500 mt-1" fill="currentColor" viewBox="0 0 24 24">
-            <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/>
-          </svg>
-        </div>
-
-        <!-- Tombol Kamera Ganti Foto Profil -->
-        <button type="button" id="btn-trigger-profile-photo" onclick="window.triggerProfilePhotoInput()" title="Ubah Foto Profil"
-          class="hidden absolute -bottom-1 -right-1 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#0F3562] hover:bg-[#148296] text-white border-2 border-white flex items-center justify-center shadow-md transition-colors cursor-pointer">
-          <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path>
-          </svg>
-        </button>
-
-        <!-- Input File Tersembunyi untuk Foto Profil -->
-        <input type="file" id="input-profile-photo" accept="image/jpeg, image/png, image/webp" class="hidden" onchange="window.handleProfilePhotoUpload(event)">
-      </div>
-
-      <div class="min-w-0 flex-1">
-        <h3 id="akun-nama" class="font-display text-base sm:text-lg font-bold text-slate-900 truncate">PESERTA PELATIHAN</h3>
-        <p id="akun-program" class="text-xs text-slate-500 leading-snug mt-0.5 line-clamp-2">Belum ada akun aktif</p>
-        <p id="akun-instansi" class="text-xs text-slate-500 mt-0.5">BBPVP Semarang</p>
-      </div>
-    </div>
-
-    <div class="bg-white border-b border-slate-100">
-      <button onclick="window.toggleAkunProfilCard()" type="button"
-        class="w-full px-5 py-4 flex items-center justify-between hover:bg-slate-50 transition-colors cursor-pointer">
-        <div class="flex items-center gap-3.5">
-          <svg class="w-5 h-5 text-[#587291]" fill="currentColor" viewBox="0 0 24 24">
-            <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/>
-          </svg>
-          <span class="text-sm font-medium text-slate-800">Profil</span>
-        </div>
-        <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
-        </svg>
-      </button>
-
-      <!-- Detail Profil Expandable -->
-      <div id="akun-profil-detail" class="hidden px-5 pb-4 pt-2 bg-slate-50/70 border-t border-slate-100 text-xs space-y-2">
-        <div class="flex justify-between py-1"><span class="text-slate-400">NIK / NIP</span><span id="prof-nik" class="font-semibold text-slate-700">-</span></div>
-        <div class="flex justify-between py-1"><span class="text-slate-400">Jenis Kelamin</span><span id="prof-jk" class="font-semibold text-slate-700">-</span></div>
-        <div class="flex justify-between py-1"><span class="text-slate-400">Email</span><span id="prof-email" class="font-semibold text-slate-700">-</span></div>
-        <div class="flex justify-between py-1"><span class="text-slate-400">No. HP</span><span id="prof-hp" class="font-semibold text-slate-700">-</span></div>
-        <div class="flex justify-between py-1 gap-4"><span class="text-slate-400">Alamat</span><span id="prof-alamat" class="font-semibold text-slate-700 text-right">-</span></div>
-        <div id="prof-photo-action-row" class="hidden pt-2 border-t border-slate-200/70">
-          <button type="button" onclick="window.triggerProfilePhotoInput()"
-            class="w-full py-2 px-3 rounded-xl bg-[#0F3562]/10 hover:bg-[#0F3562]/15 text-[#0F3562] font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-            </svg>
-            <span>Ubah Foto Profil</span>
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <div class="px-5 pt-5 pb-2">
-      <h4 class="font-display text-sm font-bold text-slate-800">Info Lainnya</h4>
-    </div>
-
-    <div class="bg-white divide-y divide-slate-100 border-y border-slate-100">
-      <button onclick="window.handleOpenPanduan()" type="button"
-        class="w-full px-5 py-4 flex items-center justify-between hover:bg-slate-50 transition-colors cursor-pointer">
-        <div class="flex items-center gap-3.5">
-          <svg class="w-5 h-5 text-[#148296]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
-          </svg>
-          <span class="text-sm font-medium text-slate-800">Panduan Penggunaan Presensi</span>
-        </div>
-        <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
-        </svg>
-      </button>
-
-      <a href="https://drive.google.com/file/d/1IutovyYoG_8E7Jrk3TIBr2uIoEHv0ere/view?usp=drivesdk" target="_blank" rel="noopener noreferrer"
-        class="w-full px-5 py-4 flex items-center justify-between hover:bg-slate-50 transition-colors cursor-pointer">
-        <div class="flex items-center gap-3.5">
-          <svg class="w-5 h-5 text-rose-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
-          </svg>
-          <span class="text-sm font-medium text-slate-800">Unduh Buku Panduan (PDF)</span>
-        </div>
-        <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
-        </svg>
-      </a>
-
-      <button onclick="window.showAkunInfoModal('tentang')" type="button"
-        class="w-full px-5 py-4 flex items-center justify-between hover:bg-slate-50 transition-colors cursor-pointer">
-        <div class="flex items-center gap-3.5">
-          <span class="w-5 h-5 rounded-full bg-[#587291] text-white text-xs font-bold flex items-center justify-center">i</span>
-          <span class="text-sm font-medium text-slate-800">Tentang Aplikasi</span>
-        </div>
-        <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
-        </svg>
-      </button>
-
-      <button onclick="window.showAkunInfoModal('ketentuan')" type="button"
-        class="w-full px-5 py-4 flex items-center justify-between hover:bg-slate-50 transition-colors cursor-pointer">
-        <div class="flex items-center gap-3.5">
-          <svg class="w-5 h-5 text-[#587291]" fill="currentColor" viewBox="0 0 24 24">
-            <path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/>
-          </svg>
-          <span class="text-sm font-medium text-slate-800">Ketentuan Layanan</span>
-        </div>
-        <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
-        </svg>
-      </button>
-
-      <button onclick="window.showAkunInfoModal('privasi')" type="button"
-        class="w-full px-5 py-4 flex items-center justify-between hover:bg-slate-50 transition-colors cursor-pointer">
-        <div class="flex items-center gap-3.5">
-          <svg class="w-5 h-5 text-[#587291]" fill="currentColor" viewBox="0 0 24 24">
-            <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/>
-          </svg>
-          <span class="text-sm font-medium text-slate-800">Kebijakan Privasi</span>
-        </div>
-        <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
-        </svg>
-      </button>
-    </div>
-
-    <div class="px-5 mt-6">
-      <button onclick="window.handleLogoutAccount()" type="button"
-        class="w-full py-3.5 px-4 rounded-xl border border-[#A63A3A] text-[#A63A3A] hover:bg-rose-50 font-semibold text-sm transition-colors cursor-pointer">
-        Keluar dari Akun
-      </button>
-      <p class="text-center text-xs text-slate-400 mt-4">e-Presensi Kemnaker v2.3.0</p>
-    </div>
-  </div>
-
-  <!-- ======================================================================= -->
-  <!-- MODAL PILIH JENIS PRESENSI (PRESENSI HARIAN / PRESENSI OJT)             -->
-  <!-- ======================================================================= -->
-  <div id="jenis-presensi-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-100">
-      <div class="flex items-center gap-3 mb-4">
-        <div class="w-11 h-11 rounded-2xl bg-[#0F3562]/10 text-[#0F3562] flex items-center justify-center flex-shrink-0">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path>
-          </svg>
-        </div>
-        <div>
-          <h3 id="jenis-modal-title" class="font-display text-base font-bold text-slate-800">Pilih Jenis Presensi</h3>
-          <p class="text-xs text-slate-500">Tentukan kategori kehadiran Anda hari ini</p>
-        </div>
-      </div>
-
-      <div class="space-y-2">
-        <label for="select-jenis-presensi" class="block text-xs font-semibold text-slate-600">Kategori Presensi</label>
-        <div class="relative">
-          <select id="select-jenis-presensi"
-            class="w-full appearance-none bg-slate-50 border border-slate-200 text-slate-800 text-sm font-semibold rounded-xl px-4 py-3 pr-10 outline-none focus:ring-2 focus:ring-[#0F3562] focus:border-[#0F3562] cursor-pointer">
-            <option value="Presensi Harian">1. Presensi Harian</option>
-            <option value="Presensi OJT">2. Presensi OJT</option>
-          </select>
-          <div class="pointer-events-none absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-500">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-            </svg>
-          </div>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-2 gap-3 mt-6">
-        <button id="btn-cancel-jenis" type="button"
-          class="py-2.5 px-4 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors cursor-pointer">
-          Batal
-        </button>
-        <button id="btn-confirm-jenis" type="button"
-          class="py-2.5 px-4 rounded-xl text-sm font-semibold text-white bg-[#0F3562] hover:bg-[#0b284b] transition-colors shadow-md cursor-pointer">
-          Lanjutkan
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ======================================================================= -->
-  <!-- MODAL BUKTI KEHADIRAN (MAPS LOKASI, KAMERA SELFIE & TANDA TANGAN)       -->
-  <!-- ======================================================================= -->
-  <div id="evidence-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 bg-slate-900/70 backdrop-blur-sm">
-    <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-100 max-h-[94vh] overflow-y-auto">
-      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-        <div>
-          <h3 id="evidence-modal-title" class="font-display text-base sm:text-lg font-bold text-slate-800">Verifikasi Bukti Kehadiran</h3>
-          <p id="evidence-modal-subtitle" class="text-xs text-[#148296] font-semibold">Presensi Harian</p>
-        </div>
-        <button id="btn-close-evidence" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-          </svg>
-        </button>
-      </div>
-
-      <div class="mt-4 space-y-4">
-        <!-- 1. TAMPILAN MAPS LOKASI GPS DI ATAS FOTO SELFIE -->
-        <div>
-          <div class="flex items-center justify-between mb-1.5">
-            <label class="text-xs font-semibold text-slate-600">1. Lokasi Presensi (Maps GPS)</label>
-            <button id="btn-refresh-gps" type="button" class="text-[11px] font-semibold text-[#148296] hover:underline cursor-pointer">
-              Perbarui Lokasi
-            </button>
-          </div>
-          <div class="rounded-2xl overflow-hidden border border-slate-200 bg-slate-100">
-            <div id="gps-map-container" class="w-full h-36 bg-slate-200 flex items-center justify-center text-xs text-slate-500">
-              Mendeteksi titik koordinat lokasi...
-            </div>
-            <div class="p-2.5 bg-white border-t border-slate-100 flex items-start gap-2">
-              <svg class="w-4 h-4 text-rose-500 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+    <div class="p-4 space-y-4">
+      <!-- Kartu Utama Status Aktivitas Hari Ini -->
+      <div class="header-gradient text-white rounded-2xl p-4 sm:p-5 shadow-md">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <p class="text-[11px] uppercase tracking-wider text-sky-200 font-semibold">Laporan Kegiatan</p>
+            <h3 id="aktivitas-card-title" class="font-display text-base sm:text-lg font-bold mt-0.5">Aktivitas Hari Ini</h3>
+            <p id="aktivitas-today-date" class="text-xs text-sky-100 mt-1 flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
               </svg>
-              <p id="gps-address-text" class="text-[11px] text-slate-700 leading-snug font-medium">Menunggu izin akses lokasi GPS...</p>
-            </div>
+              <span>Memuat tanggal...</span>
+            </p>
           </div>
-        </div>
-
-        <!-- 2. FOTO SELFIE WAJAH -->
-        <div>
-          <div class="flex items-center justify-between mb-1.5">
-            <label class="text-xs font-semibold text-slate-600">2. Foto Selfie Wajah</label>
-            <span id="selfie-status" class="text-[11px] font-medium text-amber-600">Belum diambil</span>
-          </div>
-          <div class="relative bg-slate-900 rounded-2xl overflow-hidden aspect-video flex items-center justify-center border border-slate-200">
-            <video id="camera-video" autoplay playsinline class="w-full h-full object-cover transform -scale-x-100"></video>
-            <img id="selfie-preview" alt="Hasil Selfie" class="hidden w-full h-full object-cover" />
-            <canvas id="selfie-canvas" class="hidden"></canvas>
-
-            <div id="camera-error" class="hidden p-4 text-center text-white space-y-2.5 w-full">
-              <p class="text-xs text-slate-300 leading-relaxed">
-                Kamera live tidak tersedia. Klik tombol di bawah untuk membuka Kamera HP atau memilih foto selfie:
-              </p>
-              <label class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#148296] hover:bg-[#116f80] text-white text-xs font-semibold cursor-pointer shadow-md transition-all">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                </svg>
-                <span>Buka Kamera / Pilih Foto</span>
-                <input type="file" id="fallback-photo-input" accept="image/*" capture="user" class="hidden">
-              </label>
-            </div>
-          </div>
-
-          <div class="flex gap-2 mt-2">
-            <button id="btn-capture-selfie" type="button"
-              class="flex-1 py-2 px-3 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-900 text-white transition-colors cursor-pointer">
-              Ambil Foto Selfie
-            </button>
-            <button id="btn-retake-selfie" type="button"
-              class="hidden flex-1 py-2 px-3 rounded-xl text-xs font-semibold bg-amber-100 hover:bg-amber-200 text-amber-800 transition-colors cursor-pointer">
-              Foto Ulang
-            </button>
-          </div>
-        </div>
-
-        <!-- 3. TANDA TANGAN DIGITAL -->
-        <div>
-          <div class="flex items-center justify-between mb-1.5">
-            <label class="text-xs font-semibold text-slate-600">3. Tanda Tangan Digital</label>
-            <button id="btn-clear-sig" type="button" class="text-xs font-semibold text-rose-600 hover:text-rose-700 cursor-pointer">
-              Hapus TTD
-            </button>
-          </div>
-          <div class="border-2 border-dashed border-slate-300 rounded-2xl bg-slate-50 overflow-hidden">
-            <canvas id="signature-pad" class="w-full h-32 touch-none cursor-crosshair block"></canvas>
-          </div>
-          <p class="text-[11px] text-slate-400 mt-1">Gunakan jari atau mouse untuk tanda tangan di kotak atas.</p>
-        </div>
-
-        <div class="grid grid-cols-2 gap-3 pt-2">
-          <button id="btn-cancel-evidence" type="button"
-            class="py-2.5 px-4 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors cursor-pointer">
-            Batal
-          </button>
-          <button id="btn-submit-evidence" type="button"
-            class="py-2.5 px-4 rounded-xl text-sm font-semibold text-white bg-[#0F3562] hover:bg-[#0b284b] transition-colors shadow-md cursor-pointer">
-            Kirim Absensi
-          </button>
+          <span id="aktivitas-status-pill" class="px-2.5 py-1 rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/30 text-[11px] font-bold">
+            Belum Dilaporkan
+          </span>
         </div>
       </div>
-    </div>
-  </div>
 
-  <!-- ======================================================================= -->
-  <!-- MODAL ADMIN (MENU UTAMA, HASIL ABSENSI, CRUD SISWA, PENGATURAN)         -->
-  <!-- ======================================================================= -->
-  <div id="admin-pin-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-100">
-      <div class="w-12 h-12 rounded-2xl bg-[#0F3562]/10 text-[#0F3562] flex items-center justify-center mx-auto mb-3">
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
-        </svg>
-      </div>
-      <h3 class="font-display text-lg font-bold text-slate-800 text-center">Login Panel Admin</h3>
-      <p class="text-xs text-slate-500 text-center mt-1">Masukkan PIN Administrator untuk mengelola sistem</p>
-
-      <form id="form-admin-pin" class="mt-4 space-y-4">
-        <input type="password" id="input-admin-pin" inputmode="numeric" maxlength="12" required
-          placeholder="Masukkan PIN Admin..."
-          class="w-full text-center tracking-widest text-lg font-bold px-4 py-3 rounded-xl border border-slate-200 focus:border-[#0F3562] focus:ring-2 focus:ring-[#0F3562]/20 outline-none">
-        <div class="grid grid-cols-2 gap-3">
-          <button id="btn-cancel-pin" type="button" class="py-2.5 px-4 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 cursor-pointer">
-            Batal
-          </button>
-          <button id="btn-verify-pin" type="submit" class="py-2.5 px-4 rounded-xl text-sm font-semibold text-white bg-[#0F3562] hover:bg-[#0b284b] shadow-md cursor-pointer">
-            Masuk
-          </button>
+      <!-- Formulir Input / Edit Aktivitas Harian -->
+      <form onsubmit="event.preventDefault(); window.submitAktivitasHarian();" class="bg-white rounded-2xl border border-slate-100 p-4 sm:p-5 space-y-4 shadow-xs">
+        <input type="hidden" id="input-aktivitas-edit-id" value="">
+        <div>
+          <label for="input-aktivitas-judul" class="block text-xs font-bold text-slate-700 mb-1.5">Judul Aktivitas *</label>
+          <input type="text" id="input-aktivitas-judul" required maxlength="120"
+            placeholder="Contoh: Update Database Peserta OJT"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-medium focus:ring-2 focus:ring-[#148296] focus:border-[#148296] outline-none">
         </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="input-aktivitas-detail" class="block text-xs font-bold text-slate-700">Detail Aktivitas Harian *</label>
+            <span id="aktivitas-char-counter" class="text-[11px] font-semibold text-slate-400 tabular-nums">0/500</span>
+          </div>
+          <textarea id="input-aktivitas-detail" rows="4" required maxlength="500"
+            oninput="window.updateAktivitasCharCounter()"
+            placeholder="Jelaskan rincian kegiatan atau pekerjaan yang telah Anda lakukan..."
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm leading-relaxed focus:ring-2 focus:ring-[#148296] focus:border-[#148296] outline-none resize-none"></textarea>
+        </div>
+
+        <button type="submit" id="btn-submit-aktivitas"
+          class="w-full py-3 px-4 rounded-xl bg-[#0F3562] hover:bg-[#0b284b] text-white font-semibold text-xs sm:text-sm shadow-md transition-all cursor-pointer">
+          Simpan Aktivitas
+        </button>
       </form>
     </div>
   </div>
@@ -1273,18 +718,18 @@
           </div>
 
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">ID Folder Google Drive (Bukti Foto & TTD)</label>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">ID Folder Drive Bukti Absensi</label>
             <div class="flex gap-2">
-              <input type="text" id="set-folder-id" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-mono">
+              <input type="text" id="set-folder-id" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-mono">
               <a id="link-open-drive" href="https://drive.google.com/drive/folders/1K8mfLaoK8Uzj1HgWgi-8-TDZ-31Ocztz" target="_blank"
-                class="px-3 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold flex-shrink-0">
-                Buka Drive
+                class="px-3 py-2.5 rounded-xl bg-[#0F3562] hover:bg-[#0b284b] text-white text-xs font-semibold flex-shrink-0">
+                Buka
               </a>
             </div>
           </div>
 
           <div class="flex justify-end pt-2">
-            <button id="btn-save-settings" type="submit" class="px-6 py-2.5 rounded-xl bg-[#0F3562] hover:bg-[#0b284b] text-white text-xs sm:text-sm font-semibold shadow-md cursor-pointer">
+            <button id="btn-save-settings" type="submit" class="px-5 py-2.5 rounded-xl bg-[#0F3562] hover:bg-[#0b284b] text-white text-xs font-semibold shadow-sm cursor-pointer">
               Simpan Pengaturan
             </button>
           </div>
@@ -1293,11 +738,374 @@
     </div>
   </div>
 
+  <!-- MODAL LOGIN PIN ADMIN -->
+  <div id="admin-pin-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/70 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl max-w-xs w-full p-6 shadow-2xl border border-slate-100 text-center">
+      <div class="w-12 h-12 rounded-2xl bg-[#0F3562]/10 text-[#0F3562] flex items-center justify-center mx-auto mb-3">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+        </svg>
+      </div>
+      <h3 class="font-display text-base font-bold text-slate-800">Akses Administrator</h3>
+      <p class="text-xs text-slate-500 mt-1">Masukkan PIN Admin untuk membuka panel pengelolaan.</p>
+      <form id="form-admin-pin" class="mt-4 space-y-3">
+        <input type="password" id="input-admin-pin" inputmode="numeric" placeholder="••••••" required
+          class="w-full px-4 py-2.5 text-center tracking-widest font-bold rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-[#0F3562] outline-none">
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="btn-cancel-pin" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">Batal</button>
+          <button type="submit" id="btn-verify-pin" class="py-2.5 rounded-xl bg-[#0F3562] hover:bg-[#0b284b] text-white text-xs font-semibold cursor-pointer">Masuk</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL PILIH JENIS PRESENSI -->
+  <div id="jenis-presensi-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/70 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl max-w-xs w-full p-5 shadow-2xl border border-slate-100">
+      <h3 id="jenis-modal-title" class="font-display text-base font-bold text-slate-800">Jenis Presensi</h3>
+      <p class="text-xs text-slate-500 mt-1">Pilih kategori pelaksanaan kegiatan Anda hari ini.</p>
+      <div class="mt-4">
+        <select id="select-jenis-presensi" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold text-slate-700 bg-white outline-none focus:border-[#0F3562]">
+          <option value="Presensi Harian">Presensi Harian (WFO / Kelas)</option>
+          <option value="Presensi OJT">Presensi OJT (On the Job Training)</option>
+        </select>
+      </div>
+      <div class="grid grid-cols-2 gap-2 mt-5">
+        <button type="button" id="btn-cancel-jenis" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">Batal</button>
+        <button type="button" id="btn-confirm-jenis" class="py-2.5 rounded-xl bg-[#0F3562] hover:bg-[#0b284b] text-white text-xs font-semibold cursor-pointer">Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL BUKTI KEHADIRAN (LOKASI GPS, SELFIE & TANDA TANGAN) -->
+  <div id="evidence-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 bg-slate-900/75 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl max-w-md w-full p-4 sm:p-5 shadow-2xl border border-slate-100 max-h-[92vh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between pb-2.5 border-b border-slate-100">
+        <div>
+          <h3 id="evidence-modal-title" class="font-display text-base font-bold text-slate-800">Verifikasi Presensi</h3>
+          <p id="evidence-modal-subtitle" class="text-xs text-[#148296] font-semibold">Presensi Harian</p>
+        </div>
+        <button type="button" id="btn-close-evidence" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <!-- 1. Lokasi GPS -->
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-700">1. Lokasi GPS Saat Ini</span>
+          <button type="button" id="btn-refresh-gps" class="text-[11px] font-semibold text-[#148296] hover:underline cursor-pointer">Perbarui Lokasi</button>
+        </div>
+        <div id="gps-map-container" class="w-full h-32 rounded-2xl bg-slate-100 border border-slate-200 overflow-hidden flex items-center justify-center"></div>
+        <p id="gps-address-text" class="text-[11px] text-slate-500 leading-snug">Mendeteksi koordinat lokasi...</p>
+      </div>
+
+      <!-- 2. Foto Selfie -->
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-700">2. Foto Selfie Kehadiran</span>
+          <span id="selfie-status" class="text-[11px] font-medium text-amber-600">Belum diambil</span>
+        </div>
+        <div class="relative w-full h-48 rounded-2xl bg-slate-900 overflow-hidden flex items-center justify-center">
+          <video id="camera-video" autoplay playsinline muted class="w-full h-full object-cover transform -scale-x-100"></video>
+          <img id="selfie-preview" src="" alt="Preview Selfie" class="hidden w-full h-full object-cover">
+          <canvas id="selfie-canvas" class="hidden"></canvas>
+          <div id="camera-error" class="hidden p-4 text-center space-y-2">
+            <p class="text-xs text-slate-300">Kamera langsung tidak tersedia. Unggah foto selfie melalui galeri/kamera perangkat:</p>
+            <label class="inline-block px-3.5 py-2 rounded-xl bg-white text-slate-800 text-xs font-semibold cursor-pointer">
+              Ambil / Pilih Foto
+              <input type="file" id="fallback-photo-input" accept="image/*" capture="user" class="hidden">
+            </label>
+          </div>
+        </div>
+        <div class="flex justify-center pt-1">
+          <button type="button" id="btn-capture-selfie" class="px-4 py-2 rounded-xl bg-[#148296] hover:bg-[#0f6878] text-white text-xs font-semibold shadow-sm cursor-pointer">Ambil Foto</button>
+          <button type="button" id="btn-retake-selfie" class="hidden px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold cursor-pointer">Ulangi Foto</button>
+        </div>
+      </div>
+
+      <!-- 3. Tanda Tangan Digital -->
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-700">3. Tanda Tangan Digital</span>
+          <button type="button" id="btn-clear-sig" class="text-[11px] font-semibold text-rose-500 hover:underline cursor-pointer">Hapus TTD</button>
+        </div>
+        <div class="rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 overflow-hidden">
+          <canvas id="signature-pad" class="w-full h-32 block touch-none cursor-crosshair"></canvas>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5 pt-2">
+        <button type="button" id="btn-cancel-evidence" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">Batal</button>
+        <button type="button" id="btn-submit-evidence" class="py-2.5 rounded-xl bg-[#0F3562] hover:bg-[#0b284b] text-white text-xs font-semibold shadow-md cursor-pointer">Kirim Presensi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- VIEW 2: REKAP PRESENSI SEMUA (FILTER PERIODE & LAPORAN BULANAN)         -->
+  <!-- ======================================================================= -->
+  <div id="view-rekap-semua" class="hidden w-full max-w-lg mx-auto flex-1 animate-fade-up">
+    <div class="bg-[#0F3562] text-white px-4 py-3.5 flex items-center justify-between sticky top-0 z-30 shadow-sm">
+      <div class="flex items-center gap-3">
+        <button onclick="window.switchMainTab('beranda')" type="button" class="p-1.5 rounded-xl hover:bg-white/10 transition-colors cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+          </svg>
+        </button>
+        <h2 class="font-display text-base sm:text-lg font-bold">Rekap Presensi</h2>
+      </div>
+      <button onclick="window.openMonthlyReportView()" type="button"
+        class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition-colors cursor-pointer">
+        Kartu Progres
+      </button>
+    </div>
+
+    <div class="p-4 space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-100 p-3.5 shadow-xs flex items-center justify-between gap-2">
+        <label for="select-rekap-month" class="text-xs font-bold text-slate-700">Periode Bulan:</label>
+        <select id="select-rekap-month" onchange="window.onChangeRekapMonth()"
+          class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-[#0F3562] bg-slate-50 outline-none focus:border-[#0F3562]">
+          <option value="ALL">Semua Periode</option>
+        </select>
+      </div>
+
+      <div id="rekap-semua-list" class="bg-white rounded-2xl border border-slate-100 shadow-xs divide-y divide-slate-100 overflow-hidden">
+        <div class="p-6 text-center text-xs text-slate-400">Memuat riwayat presensi...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- VIEW 3: LAPORAN BULANAN / KARTU PROGRES PESERTA                         -->
+  <!-- ======================================================================= -->
+  <div id="view-laporan-bulanan" class="hidden w-full max-w-lg mx-auto flex-1 animate-fade-up">
+    <div class="bg-[#0F3562] text-white px-4 py-3.5 flex items-center justify-between sticky top-0 z-30 shadow-sm">
+      <div class="flex items-center gap-3">
+        <button onclick="window.handleLihatSemua()" type="button" class="p-1.5 rounded-xl hover:bg-white/10 transition-colors cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+          </svg>
+        </button>
+        <div>
+          <h2 class="font-display text-base sm:text-lg font-bold">Kartu Progres</h2>
+          <p id="laporan-bulan-label" class="text-[11px] text-sky-200">Semua Periode</p>
+        </div>
+      </div>
+      <button onclick="window.printRekapReport()" type="button"
+        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-semibold shadow-sm transition-colors cursor-pointer">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
+        </svg>
+        <span>Cetak / PDF</span>
+      </button>
+    </div>
+
+    <div class="p-4 space-y-4">
+      <div class="grid grid-cols-3 gap-2.5">
+        <div class="bg-white rounded-2xl border border-slate-100 p-3 text-center shadow-xs">
+          <p class="text-[11px] text-slate-400">Total Hadir</p>
+          <p id="lap-total-hari" class="font-display text-base font-extrabold text-[#0F3562] mt-0.5">0 Hari</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-100 p-3 text-center shadow-xs">
+          <p class="text-[11px] text-slate-400">Tepat Waktu</p>
+          <p id="lap-persen-tepat" class="font-display text-base font-extrabold text-emerald-600 mt-0.5">0%</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-100 p-3 text-center shadow-xs">
+          <p class="text-[11px] text-slate-400">Akumulasi Jam</p>
+          <p id="lap-total-jam" class="font-display text-xs sm:text-sm font-extrabold text-[#148296] mt-1">0 jam 0 menit</p>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-100 p-4 shadow-xs divide-y divide-slate-100 text-xs">
+        <div class="py-2.5 flex justify-between"><span class="text-slate-500">Presensi Harian (WFO)</span><strong id="stat-harian" class="text-slate-800">0</strong></div>
+        <div class="py-2.5 flex justify-between"><span class="text-slate-500">Presensi OJT</span><strong id="stat-ojt" class="text-slate-800">0</strong></div>
+        <div class="py-2.5 flex justify-between"><span class="text-slate-500">Hadir Tepat Waktu</span><strong id="stat-tepat" class="text-emerald-600">0</strong></div>
+        <div class="py-2.5 flex justify-between"><span class="text-slate-500">Terlambat</span><strong id="stat-terlambat" class="text-amber-600">0</strong></div>
+        <div class="py-2.5 flex justify-between"><span class="text-slate-500">Presensi Lengkap (Masuk & Pulang)</span><strong id="stat-selesai" class="text-slate-800">0</strong></div>
+        <div class="py-2.5 flex justify-between"><span class="text-slate-500">Belum Presensi Pulang</span><strong id="stat-belum-pulang" class="text-rose-500">0</strong></div>
+        <div class="py-2.5 flex justify-between"><span class="font-bold text-slate-700">Total Hari Tercatat</span><strong id="stat-total-hari" class="text-[#0F3562]">0</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- VIEW 4: DETAIL PRESENSI (LOKASI, FOTO & AKTIVITAS HARIAN)               -->
+  <!-- ======================================================================= -->
+  <div id="view-detail-presensi" class="hidden w-full max-w-lg mx-auto flex-1 animate-fade-up">
+    <div class="bg-[#0F3562] text-white px-4 py-3.5 flex items-center gap-3 sticky top-0 z-30 shadow-sm">
+      <button onclick="window.backFromDetailView()" type="button" class="p-1.5 rounded-xl hover:bg-white/10 transition-colors cursor-pointer">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+        </svg>
+      </button>
+      <h2 class="font-display text-base sm:text-lg font-bold">Detail Presensi</h2>
+    </div>
+
+    <div class="bg-white divide-y divide-slate-100 shadow-xs">
+      <!-- Info Tanggal, Jenis & Status -->
+      <div class="p-5 space-y-2 text-xs sm:text-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400 w-28">Tanggal</span>
+          <span id="det-tanggal" class="font-semibold text-slate-800 flex-1">-</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400 w-28">Program</span>
+          <span id="det-program" class="font-medium text-slate-700 flex-1 truncate">-</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400 w-28">Sistem Kerja</span>
+          <span id="det-jenis-presensi" class="font-semibold text-slate-800 flex-1">-</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400 w-28">Keterangan</span>
+          <span id="det-status" class="font-medium text-slate-700 flex-1">-</span>
+        </div>
+      </div>
+
+      <!-- Waktu Masuk & Pulang -->
+      <div class="p-5 grid grid-cols-2 gap-4">
+        <div>
+          <p class="text-xs text-slate-400">Waktu Masuk</p>
+          <p id="det-waktu-masuk" class="font-display text-base sm:text-lg font-bold text-emerald-600 mt-1 tabular-nums">--:--</p>
+        </div>
+        <div>
+          <p class="text-xs text-slate-400">Waktu Pulang</p>
+          <p id="det-waktu-pulang" class="font-display text-base sm:text-lg font-bold text-rose-500 mt-1 tabular-nums">--:--</p>
+        </div>
+      </div>
+
+      <!-- Lokasi Masuk & Pulang -->
+      <div class="p-5 grid grid-cols-2 gap-4">
+        <div>
+          <p class="text-xs text-slate-400">Lokasi Masuk</p>
+          <div id="det-lokasi-masuk" class="text-xs text-slate-700 mt-1 leading-relaxed break-words">-</div>
+        </div>
+        <div>
+          <p class="text-xs text-slate-400">Lokasi Pulang</p>
+          <div id="det-lokasi-pulang" class="text-xs text-slate-700 mt-1 leading-relaxed break-words">-</div>
+        </div>
+      </div>
+
+      <!-- Foto Masuk & Pulang -->
+      <div class="p-5 grid grid-cols-2 gap-4">
+        <div>
+          <p class="text-xs text-slate-400 mb-2">Foto Masuk</p>
+          <div id="det-foto-in-box" class="w-24 h-32 rounded-xl bg-slate-100 border border-slate-200 overflow-hidden flex items-center justify-center text-center p-2 text-[11px] text-slate-400">
+            Belum Presensi
+          </div>
+        </div>
+        <div>
+          <p class="text-xs text-slate-400 mb-2">Foto Pulang</p>
+          <div id="det-foto-out-box" class="w-24 h-32 rounded-xl bg-slate-100 border border-slate-200 overflow-hidden flex items-center justify-center text-center p-2 text-[11px] text-slate-400">
+            Belum Presensi
+          </div>
+        </div>
+      </div>
+
+      <!-- TTD Masuk & Pulang -->
+      <div class="p-5 grid grid-cols-2 gap-4">
+        <div id="det-ttd-in-box" class="text-xs text-slate-500">TTD Masuk: -</div>
+        <div id="det-ttd-out-box" class="text-xs text-slate-500">TTD Pulang: -</div>
+      </div>
+
+      <!-- Bagian Aktivitas Harian pada Detail Presensi -->
+      <div class="p-5 space-y-3">
+        <p class="text-xs font-medium text-slate-400">Aktivitas Harian</p>
+        <div id="det-aktivitas-list" class="divide-y divide-slate-100">
+          <p class="py-2 text-xs text-slate-400">Belum ada aktivitas harian pada tanggal ini.</p>
+        </div>
+        <button type="button" onclick="window.openAddActivityFromDetail()"
+          class="w-full mt-2 py-3 px-4 rounded-xl bg-[#184377] hover:bg-[#11335c] text-white font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path>
+          </svg>
+          <span>Tambah Aktivitas Harian</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- VIEW 5: AKUN / PROFIL PENGGUNA                                          -->
+  <!-- ======================================================================= -->
+  <div id="view-user" class="hidden w-full max-w-lg mx-auto flex-1 animate-fade-up">
+    <div class="header-gradient text-white pt-6 pb-16 px-5 rounded-b-[2rem] text-center shadow-md">
+      <div id="akun-avatar-wrapper" class="relative w-24 h-24 mx-auto rounded-full bg-slate-200 border-2 border-white/50 flex items-center justify-center overflow-hidden shadow-md">
+        <img id="akun-user-avatar-img" src="" alt="Foto Profil"
+          onerror="window.handleAvatarImgError('akun')"
+          class="hidden w-full h-full object-cover">
+        <svg id="akun-user-avatar-placeholder" class="w-14 h-14 text-slate-500 mt-1" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/>
+        </svg>
+      </div>
+
+      <input type="file" id="input-profile-photo" accept="image/jpeg, image/png, image/webp" class="hidden" onchange="window.handleProfilePhotoUpload(event)">
+      <button id="btn-trigger-profile-photo" type="button" onclick="window.triggerProfilePhotoInput()"
+        class="hidden mt-2.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 hover:bg-white/25 text-white text-[11px] font-semibold backdrop-blur-xs transition-colors cursor-pointer">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path>
+        </svg>
+        <span>Ubah Foto Profil</span>
+      </button>
+
+      <h2 id="akun-nama" class="font-display text-lg font-extrabold mt-3">PESERTA PELATIHAN</h2>
+      <p id="akun-program" class="text-xs text-sky-100 mt-0.5">Belum ada akun aktif</p>
+      <p id="akun-instansi" class="text-[11px] text-sky-200/80 mt-0.5">BBPVP Semarang</p>
+    </div>
+
+    <div class="px-4 -mt-8 space-y-4">
+      <!-- Detail Biodata -->
+      <div class="bg-white rounded-2xl border border-slate-100 shadow-xs overflow-hidden">
+        <button type="button" onclick="window.toggleAkunProfilCard()"
+          class="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-slate-50 transition-colors cursor-pointer">
+          <span class="font-display text-sm font-bold text-slate-800">Informasi Biodata Peserta</span>
+          <span class="text-xs font-semibold text-[#148296]">Tampilkan / Sembunyikan</span>
+        </button>
+
+        <div id="akun-profil-detail" class="px-4 pb-4 pt-1 border-t border-slate-100 divide-y divide-slate-100 text-xs">
+          <div class="py-2.5 flex justify-between"><span class="text-slate-400">NIK / NIP</span><strong id="prof-nik" class="text-slate-800">-</strong></div>
+          <div class="py-2.5 flex justify-between"><span class="text-slate-400">Jenis Kelamin</span><strong id="prof-jk" class="text-slate-800">-</strong></div>
+          <div class="py-2.5 flex justify-between"><span class="text-slate-400">Email</span><strong id="prof-email" class="text-slate-800">-</strong></div>
+          <div class="py-2.5 flex justify-between"><span class="text-slate-400">No. HP</span><strong id="prof-hp" class="text-slate-800">-</strong></div>
+          <div class="py-2.5 flex justify-between gap-4"><span class="text-slate-400 flex-shrink-0">Alamat</span><strong id="prof-alamat" class="text-slate-800 text-right">-</strong></div>
+          <div id="prof-photo-action-row" class="hidden py-2.5 flex items-center justify-between">
+            <span class="text-slate-400">Foto Profil</span>
+            <button type="button" onclick="window.triggerProfilePhotoInput()" class="text-[#148296] font-semibold hover:underline cursor-pointer">Unggah Foto Baru</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Menu Informasi -->
+      <div class="bg-white rounded-2xl border border-slate-100 shadow-xs divide-y divide-slate-100 text-xs font-semibold text-slate-700">
+        <button type="button" onclick="window.showAkunInfoModal('tentang')" class="w-full px-4 py-3.5 flex items-center justify-between hover:bg-slate-50 cursor-pointer">
+          <span>Tentang Aplikasi</span>
+          <span class="text-slate-400">&rsaquo;</span>
+        </button>
+        <button type="button" onclick="window.showAkunInfoModal('ketentuan')" class="w-full px-4 py-3.5 flex items-center justify-between hover:bg-slate-50 cursor-pointer">
+          <span>Ketentuan Layanan</span>
+          <span class="text-slate-400">&rsaquo;</span>
+        </button>
+        <button type="button" onclick="window.showAkunInfoModal('privasi')" class="w-full px-4 py-3.5 flex items-center justify-between hover:bg-slate-50 cursor-pointer">
+          <span>Kebijakan Privasi</span>
+          <span class="text-slate-400">&rsaquo;</span>
+        </button>
+      </div>
+
+      <button type="button" onclick="window.handleLogoutAccount()"
+        class="w-full py-3 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs sm:text-sm font-bold transition-colors cursor-pointer">
+        Keluar dari Sesi Akun
+      </button>
+    </div>
+  </div>
+
   <!-- ======================================================================= -->
   <!-- LEMBAR DOKUMEN CETAK RESMI (HANYA MUNCUL SAAT PRINT / SIMPAN PDF)       -->
   <!-- ======================================================================= -->
   <div id="print-report-sheet" class="hidden w-full bg-white text-slate-900">
-    <!-- Kop Surat Formal -->
     <div class="flex items-center gap-4 pb-3 border-b-[3px] border-double border-slate-900">
       <svg viewBox="0 0 120 120" class="w-14 h-14 flex-shrink-0" aria-label="Logo Kementerian Ketenagakerjaan">
         <rect x="4" y="4" width="112" height="112" rx="22" fill="#0B2E59"/>
@@ -1313,7 +1121,6 @@
       </div>
     </div>
 
-    <!-- Judul Laporan -->
     <div class="text-center my-4">
       <h2 class="text-sm font-extrabold uppercase tracking-wider underline underline-offset-4 text-slate-900">
         LAPORAN REKAPITULASI PRESENSI PESERTA PELATIHAN
@@ -1321,7 +1128,6 @@
       <p id="print-period-subtitle" class="text-xs font-semibold text-slate-600 mt-1">Periode: Semua Periode</p>
     </div>
 
-    <!-- Identitas Peserta & Ringkasan -->
     <div class="grid grid-cols-2 gap-4 mb-4 p-3 rounded-lg border border-slate-300 bg-slate-50/70 text-[11px]">
       <div class="space-y-1">
         <div class="flex"><span class="w-28 text-slate-500">Nama Peserta</span><span class="font-bold text-slate-900">: <span id="print-nama">-</span></span></div>
@@ -1336,7 +1142,6 @@
       </div>
     </div>
 
-    <!-- Tabel Rincian Presensi -->
     <table class="w-full border-collapse border border-slate-400 text-[10.5px]">
       <thead>
         <tr class="bg-[#0F3562] text-white">
@@ -1353,7 +1158,6 @@
       <tbody id="print-table-tbody"></tbody>
     </table>
 
-    <!-- Kolom Tanda Tangan Pengesahan -->
     <div class="grid grid-cols-2 gap-8 mt-8 text-[11px] text-center break-inside-avoid">
       <div>
         <p class="text-slate-600">Mengetahui,</p>
@@ -1424,8 +1228,12 @@
     let currentStudent = null;
     let currentAttendance = null;
     let studentHistoryList = [];
-    let studentDailyActivities = [];
+    let studentActivitiesList = [];
     let detailReturnTab = 'beranda';
+    let currentDetailIndex = null;
+    let currentDetailDate = null;
+    let aktivitasReturnMode = 'beranda';
+    let aktivitasTargetDate = null;
     let currentActionType = null;
     let selectedJenisPresensi = 'Presensi Harian';
     let currentLocationText = '';
@@ -1435,8 +1243,8 @@
 
     let adminSessionPin = '';
     let allStudentsCache = [];
-    let allRekapRecordsCache = [];
     let allProgressCache = [];
+    let allRekapRecordsCache = [];
     let crudPhotoBase64 = null;
 
     // -------------------------------------------------------------------------
@@ -1452,7 +1260,9 @@
           if (action === 'getInitialSettings') runner.getSettings();
           else if (action === 'getStudentAndAttendance') runner.getStudentAndAttendance(params.nik);
           else if (action === 'updateStudentProfilePhoto') runner.updateStudentProfilePhoto(params.nik, params.photoBase64);
-          else if (action === 'saveDailyActivity') runner.saveDailyActivity(params.nik, params.judul, params.detail);
+          else if (action === 'saveDailyActivity') runner.saveDailyActivity(params.nik, params.judul, params.detail, params.tanggal);
+          else if (action === 'updateDailyActivity') runner.updateDailyActivity(params.nik, params.idAktivitas, params.judul, params.detail);
+          else if (action === 'deleteDailyActivity') runner.deleteDailyActivity(params.nik, params.idAktivitas);
           else if (action === 'getStudentActivities') runner.getStudentActivities(params.nik);
           else if (action === 'checkIn') runner.checkIn(params.nik, params.photoBase64, params.signatureBase64, params.jenisPresensi, params.lokasi);
           else if (action === 'checkOut') runner.checkOut(params.nik, params.photoBase64, params.signatureBase64, params.jenisPresensi, params.lokasi);
@@ -1675,7 +1485,7 @@
     };
 
     // -------------------------------------------------------------------------
-    // 3. NAVIGASI HALAMAN & FITUR AKTIVITAS HARIAN
+    // 3. NAVIGASI HALAMAN & AKTIVITAS HARIAN
     // -------------------------------------------------------------------------
     function hideAllMainViews() {
       ['view-beranda', 'view-aktivitas-harian', 'view-rekap-semua', 'view-laporan-bulanan', 'view-detail-presensi', 'view-user'].forEach((id) => {
@@ -1725,20 +1535,7 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
-    window.updateAktivitasCharCounter = function() {
-      const textarea = document.getElementById('input-detail-aktivitas');
-      const counter = document.getElementById('aktivitas-char-counter');
-      if (!textarea || !counter) return;
-      const len = textarea.value.length;
-      counter.textContent = `${len}/500`;
-      if (len >= 480) {
-        counter.className = 'absolute bottom-2.5 right-3.5 text-xs font-semibold text-rose-500 tabular-nums pointer-events-none';
-      } else {
-        counter.className = 'absolute bottom-2.5 right-3.5 text-xs font-medium text-slate-400 tabular-nums pointer-events-none';
-      }
-    };
-
-    function getTodayIsoDate() {
+    function getTodayDateString() {
       const now = new Date();
       const y = now.getFullYear();
       const m = String(now.getMonth() + 1).padStart(2, '0');
@@ -1747,78 +1544,96 @@
     }
 
     function updateBerandaAktivitasBadge() {
-      const badge = document.getElementById('beranda-aktivitas-badge');
-      const badgeText = document.getElementById('beranda-aktivitas-badge-text');
-      if (!badge || !badgeText) return;
+      const cardLaporkan = document.getElementById('beranda-card-laporkan');
+      if (!cardLaporkan) return;
 
       if (!currentStudent) {
-        badge.classList.add('hidden');
+        cardLaporkan.classList.remove('hidden');
         return;
       }
 
-      const todayStr = getTodayIsoDate();
-      const todayActs = (studentDailyActivities || []).filter((a) => a.tanggal === todayStr);
+      const todayStr = getTodayDateString();
+      const todayActs = (studentActivitiesList || []).filter((a) => a.tanggal === todayStr);
       if (todayActs.length > 0) {
-        badge.classList.remove('hidden');
-        badgeText.textContent = `${todayActs.length} kegiatan dilaporkan hari ini`;
+        cardLaporkan.classList.add('hidden');
       } else {
-        badge.classList.add('hidden');
+        cardLaporkan.classList.remove('hidden');
       }
     }
 
-    function renderTodayActivitiesList() {
-      const listEl = document.getElementById('aktivitas-today-list');
-      const dateEl = document.getElementById('aktivitas-today-date');
-      const todayStr = getTodayIsoDate();
+    window.updateAktivitasCharCounter = function() {
+      const detailEl = document.getElementById('input-aktivitas-detail');
+      const counterEl = document.getElementById('aktivitas-char-counter');
+      if (!detailEl || !counterEl) return;
+      counterEl.textContent = `${detailEl.value.length}/500`;
+    };
 
-      if (dateEl) dateEl.textContent = formatTanggalIndo(todayStr);
-      if (!listEl) return;
-
-      const todayActs = (studentDailyActivities || []).filter((a) => a.tanggal === todayStr);
-      if (todayActs.length === 0) {
-        listEl.innerHTML = `
-          <div class="bg-white rounded-2xl border border-slate-200/80 p-4 text-center text-xs text-slate-400">
-            Belum ada laporan aktivitas untuk hari ini.
-          </div>
-        `;
-        return;
+    window.backFromAktivitasView = function() {
+      if (aktivitasReturnMode === 'detail' && currentDetailIndex !== null) {
+        window.openDetailPresensiView(currentDetailIndex, detailReturnTab);
+      } else {
+        window.switchMainTab('beranda');
       }
+    };
 
-      listEl.innerHTML = todayActs.map((act) => `
-        <div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-2xs space-y-1.5">
-          <div class="flex items-start justify-between gap-2">
-            <h4 class="font-display text-sm font-bold text-slate-800 leading-snug">${act.judul || '-'}</h4>
-            <span class="px-2 py-0.5 rounded-full bg-sky-50 text-[#0F3562] text-[10px] font-semibold flex-shrink-0 tabular-nums">
-              ${(act.waktu || '').slice(0, 5) || 'Hari ini'}
-            </span>
-          </div>
-          <p class="text-xs text-slate-600 leading-relaxed whitespace-pre-line">${act.detail || '-'}</p>
-        </div>
-      `).join('');
-    }
-
-    window.openAktivitasHarianView = async function() {
+    window.openAktivitasHarianView = function(options = {}) {
       if (!currentStudent || !currentStudent.nik) {
         showToast('warning', 'Silakan cari NIK / NIP Anda di Beranda terlebih dahulu.');
         return;
       }
 
-      hideAllMainViews();
-      document.getElementById('view-aktivitas-harian').classList.remove('hidden');
-      document.getElementById('input-judul-aktivitas').value = '';
-      document.getElementById('input-detail-aktivitas').value = '';
-      window.updateAktivitasCharCounter();
-      renderTodayActivitiesList();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      const todayStr = getTodayDateString();
+      aktivitasReturnMode = options.returnTo || 'beranda';
+      aktivitasTargetDate = options.tanggal || todayStr;
+      const editAct = options.editActivity || null;
 
-      try {
-        const res = await callBackend('getStudentActivities', { nik: currentStudent.nik });
-        if (res && res.success && Array.isArray(res.activities)) {
-          studentDailyActivities = res.activities;
-          renderTodayActivitiesList();
-          updateBerandaAktivitasBadge();
+      hideAllMainViews();
+      const viewEl = document.getElementById('view-aktivitas-harian');
+      if (viewEl) viewEl.classList.remove('hidden');
+
+      const headerTitle = document.getElementById('aktivitas-form-header-title');
+      const cardTitle = document.getElementById('aktivitas-card-title');
+      const dateEl = document.getElementById('aktivitas-today-date');
+      const pillEl = document.getElementById('aktivitas-status-pill');
+      const editIdEl = document.getElementById('input-aktivitas-edit-id');
+      const judulEl = document.getElementById('input-aktivitas-judul');
+      const detailEl = document.getElementById('input-aktivitas-detail');
+      const btnSubmit = document.getElementById('btn-submit-aktivitas');
+
+      if (dateEl) {
+        const span = dateEl.querySelector('span');
+        if (span) span.textContent = formatTanggalIndo(aktivitasTargetDate, true);
+      }
+
+      const dateActs = (studentActivitiesList || []).filter((a) => a.tanggal === aktivitasTargetDate);
+      if (pillEl) {
+        if (dateActs.length > 0) {
+          pillEl.textContent = `${dateActs.length} Dilaporkan`;
+          pillEl.className = 'px-2.5 py-1 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-300/30 text-[11px] font-bold';
+        } else {
+          pillEl.textContent = 'Belum Dilaporkan';
+          pillEl.className = 'px-2.5 py-1 rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/30 text-[11px] font-bold';
         }
-      } catch (e) {}
+      }
+
+      if (editAct) {
+        if (headerTitle) headerTitle.textContent = 'Edit Aktivitas Harian';
+        if (cardTitle) cardTitle.textContent = 'Perbarui Kegiatan';
+        if (editIdEl) editIdEl.value = editAct.idAktivitas || '';
+        if (judulEl) judulEl.value = editAct.judul || '';
+        if (detailEl) detailEl.value = editAct.detail || '';
+        if (btnSubmit) btnSubmit.textContent = 'Perbarui Aktivitas';
+      } else {
+        if (headerTitle) headerTitle.textContent = 'Aktivitas Harian';
+        if (cardTitle) cardTitle.textContent = aktivitasTargetDate === todayStr ? 'Aktivitas Hari Ini' : 'Tambah Aktivitas';
+        if (editIdEl) editIdEl.value = '';
+        if (judulEl) judulEl.value = '';
+        if (detailEl) detailEl.value = '';
+        if (btnSubmit) btnSubmit.textContent = 'Simpan Aktivitas';
+      }
+
+      window.updateAktivitasCharCounter();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
     window.submitAktivitasHarian = async function() {
@@ -1827,67 +1642,55 @@
         return;
       }
 
-      const judulEl = document.getElementById('input-judul-aktivitas');
-      const detailEl = document.getElementById('input-detail-aktivitas');
-      const btnSave = document.getElementById('btn-simpan-aktivitas');
+      const editIdEl = document.getElementById('input-aktivitas-edit-id');
+      const judulEl = document.getElementById('input-aktivitas-judul');
+      const detailEl = document.getElementById('input-aktivitas-detail');
+      const btnSubmit = document.getElementById('btn-submit-aktivitas');
 
-      const judul = (judulEl && judulEl.value) ? judulEl.value.trim() : '';
-      const detail = (detailEl && detailEl.value) ? detailEl.value.trim() : '';
+      const editId = (editIdEl ? editIdEl.value : '').trim();
+      const judul = (judulEl ? judulEl.value : '').trim();
+      const detail = (detailEl ? detailEl.value : '').trim();
 
-      if (!judul) {
-        showToast('warning', 'Judul Aktivitas wajib diisi.');
-        if (judulEl) judulEl.focus();
+      if (!judul || !detail) {
+        showToast('warning', 'Judul dan Detail Aktivitas Harian wajib diisi.');
         return;
       }
 
-      if (!detail) {
-        showToast('warning', 'Detail Aktivitas Harian wajib diisi.');
-        if (detailEl) detailEl.focus();
-        return;
-      }
-
-      const origText = btnSave ? btnSave.textContent : 'Simpan Aktivitas';
-      if (btnSave) {
-        btnSave.disabled = true;
-        btnSave.textContent = 'Menyimpan Aktivitas...';
+      const origText = btnSubmit ? btnSubmit.textContent : 'Simpan Aktivitas';
+      if (btnSubmit) {
+        btnSubmit.disabled = true;
+        btnSubmit.textContent = editId ? 'Memperbarui...' : 'Menyimpan...';
       }
 
       try {
-        const res = await callBackend('saveDailyActivity', {
-          nik: currentStudent.nik,
-          judul: judul,
-          detail: detail
-        });
-
-        if (res && res.success) {
-          if (Array.isArray(res.activities)) {
-            studentDailyActivities = res.activities;
-          } else {
-            const now = new Date();
-            const jamNow = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
-            studentDailyActivities.unshift({
-              tanggal: getTodayIsoDate(),
-              waktu: jamNow,
+        const res = editId
+          ? await callBackend('updateDailyActivity', {
+              nik: currentStudent.nik,
+              idAktivitas: editId,
               judul: judul,
               detail: detail
+            })
+          : await callBackend('saveDailyActivity', {
+              nik: currentStudent.nik,
+              judul: judul,
+              detail: detail,
+              tanggal: aktivitasTargetDate || getTodayDateString()
             });
-          }
 
-          judulEl.value = '';
-          detailEl.value = '';
-          window.updateAktivitasCharCounter();
-          renderTodayActivitiesList();
+        if (res && res.success) {
+          studentActivitiesList = res.activities || [];
           updateBerandaAktivitasBadge();
           showToast('success', res.message || 'Aktivitas harian berhasil disimpan!');
+          window.backFromAktivitasView();
         } else {
           showToast('error', (res && res.message) || 'Gagal menyimpan aktivitas harian.');
         }
       } catch (err) {
         showToast('error', 'Terjadi kesalahan: ' + err.message);
       } finally {
-        if (btnSave) {
-          btnSave.disabled = false;
-          btnSave.textContent = origText;
+        if (btnSubmit) {
+          btnSubmit.disabled = false;
+          btnSubmit.textContent = origText;
         }
       }
     };
@@ -1899,12 +1702,6 @@
       renderRekapSemuaList();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     };
-
-    function getProgramByRecord(r) {
-      if (r.program) return r.program;
-      const found = (allStudentsCache || []).find((s) => String(s.nik).trim() === String(r.nik).trim());
-      return found ? (found.program || '') : '';
-    }
 
     function exportRekapToExcel() {
       const selectedProgram = document.getElementById('admin-filter-program')?.value || '';
@@ -1979,38 +1776,38 @@
       }).join('');
 
       const excelXml = `<?xml version="1.0" encoding="UTF-8"?>
-<?mso-application progid="Excel.Sheet"?>
-<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
-  xmlns:o="urn:schemas-microsoft-com:office:office"
-  xmlns:x="urn:schemas-microsoft-com:office:excel"
-  xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
-  <Styles>
-    <Style ss:ID="HeaderStyle">
-      <Font ss:Bold="1" ss:Color="#FFFFFF" ss:Size="10"/>
-      <Interior ss:Color="#0F3562" ss:Pattern="Solid"/>
-      <Alignment ss:Vertical="Center" ss:Horizontal="Center"/>
-      <Borders>
-        <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>
-        <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>
-      </Borders>
-    </Style>
-    <Style ss:ID="CellStyle">
-      <Font ss:Size="10"/>
-      <Alignment ss:Vertical="Center"/>
-      <Borders>
-        <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/>
-        <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/>
-      </Borders>
-    </Style>
-  </Styles>
-  <Worksheet ss:Name="Rekap Absensi">
-    <Table>
-      ${colsXml}
-      ${headerRowXml}
-      ${dataRowsXml}
-    </Table>
-  </Worksheet>
-</Workbook>`;
+    <?mso-application progid="Excel.Sheet"?>
+    <Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
+      xmlns:o="urn:schemas-microsoft-com:office:office"
+      xmlns:x="urn:schemas-microsoft-com:office:excel"
+      xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+      <Styles>
+        <Style ss:ID="HeaderStyle">
+          <Font ss:Bold="1" ss:Color="#FFFFFF" ss:Size="10"/>
+          <Interior ss:Color="#0F3562" ss:Pattern="Solid"/>
+          <Alignment ss:Vertical="Center" ss:Horizontal="Center"/>
+          <Borders>
+            <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>
+            <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>
+          </Borders>
+        </Style>
+        <Style ss:ID="CellStyle">
+          <Font ss:Size="10"/>
+          <Alignment ss:Vertical="Center"/>
+          <Borders>
+            <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/>
+            <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/>
+          </Borders>
+        </Style>
+      </Styles>
+      <Worksheet ss:Name="Rekap Absensi">
+        <Table>
+          ${colsXml}
+          ${headerRowXml}
+          ${dataRowsXml}
+        </Table>
+      </Worksheet>
+    </Workbook>`;
 
       const blob = new Blob([excelXml], { type: 'application/vnd.ms-excel;charset=utf-8;' });
 
@@ -2194,58 +1991,6 @@
         }
       });
 
-      const totalHadir = records.length;
-      const totJam = Math.floor(totalMinutes / 60);
-      const totMnt = totalMinutes % 60;
-      const persenTepat = totalHadir > 0 ? Math.round((countTepat / totalHadir) * 100) : 0;
-
-      document.getElementById('stat-harian').textContent = countHarian;
-      document.getElementById('stat-ojt').textContent = countOjt;
-      document.getElementById('stat-tepat').textContent = countTepat;
-      document.getElementById('stat-terlambat').textContent = countTerlambat;
-      document.getElementById('stat-selesai').textContent = countSelesai;
-      document.getElementById('stat-belum-pulang').textContent = countBelumPulang;
-      document.getElementById('stat-total-hari').textContent = totalHadir;
-
-      document.getElementById('lap-total-hari').textContent = `${totalHadir} Hari`;
-      document.getElementById('lap-total-jam').textContent = `${totJam} jam ${totMnt} menit`;
-      document.getElementById('lap-persen-tepat').textContent = `${persenTepat}%`;
-
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    };
-
-    window.printRekapReport = function() {
-      if (!currentStudent) {
-        showToast('warning', 'Silakan cari data peserta terlebih dahulu sebelum mencetak laporan.');
-        return;
-      }
-
-      const records = getFilteredHistoryByMonth();
-      const select = document.getElementById('select-rekap-month');
-      const periodLabel = (select && select.options[select.selectedIndex]) ? select.options[select.selectedIndex].text : 'Semua Periode';
-
-      let countHarian = 0;
-      let countOjt = 0;
-      let countTepat = 0;
-      let countTerlambat = 0;
-      let totalMinutes = 0;
-
-      records.forEach((r) => {
-        const jenis = (r.jenisPresensi || '').toLowerCase();
-        if (jenis.includes('ojt')) countOjt++;
-        else countHarian++;
-
-        if ((r.status || '').toUpperCase() === 'TERLAMBAT') countTerlambat++;
-        else countTepat++;
-
-        if (r.durasi && r.durasi.includes('jam')) {
-          const jamMatch = r.durasi.match(/(\d+)\s*jam/);
-          const mntMatch = r.durasi.match(/(\d+)\s*menit/);
-          if (jamMatch) totalMinutes += parseInt(jamMatch[1], 10) * 60;
-          if (mntMatch) totalMinutes += parseInt(mntMatch[1], 10);
-        }
-      });
-
       const totJam = Math.floor(totalMinutes / 60);
       const totMnt = totalMinutes % 60;
 
@@ -2254,124 +1999,176 @@
       document.getElementById('print-nama').textContent = currentStudent.nama || '-';
       document.getElementById('print-nik').textContent = currentStudent.nik || '-';
       document.getElementById('print-program').textContent = currentStudent.program || '-';
-
       document.getElementById('print-stat-hadir').textContent = `${records.length} Hari`;
       document.getElementById('print-stat-jenis').textContent = `${countHarian} Harian, ${countOjt} OJT`;
-      document.getElementById('print-stat-ket').textContent = `${countTepat} Tepat Waktu, ${countTerlambat} Terlambat`;
+      document.getElementById('print-stat-ket').textContent = `${countTepat} Tepat, ${countTerlambat} Terlambat`;
       document.getElementById('print-stat-jam').textContent = `${totJam} jam ${totMnt} menit`;
 
       const tbody = document.getElementById('print-table-tbody');
       if (records.length === 0) {
         tbody.innerHTML = `<tr><td colspan="8" class="border border-slate-400 px-3 py-4 text-center text-slate-500">Tidak ada data presensi pada periode ini.</td></tr>`;
       } else {
-        tbody.innerHTML = records.map((r, i) => {
-          const jamIn = (r.checkIn && r.checkIn !== '-') ? r.checkIn.slice(0, 5) : '--:--';
-          const jamOut = (r.checkOut && r.checkOut !== '-') ? r.checkOut.slice(0, 5) : '--:--';
-          const rawLoc = (r.lokasiIn || '-').replace(/\s*\(-?\d+\.\d+,\s*-?\d+\.\d+\)/, '');
-          const shortLoc = rawLoc.length > 55 ? rawLoc.slice(0, 52) + '...' : rawLoc;
-          return `
-            <tr class="${i % 2 === 1 ? 'bg-slate-50' : 'bg-white'}">
-              <td class="border border-slate-400 px-2 py-1.5 text-center">${i + 1}</td>
-              <td class="border border-slate-400 px-2.5 py-1.5 font-medium whitespace-nowrap">${formatTanggalIndo(r.tanggal)}</td>
-              <td class="border border-slate-400 px-2 py-1.5 text-center whitespace-nowrap">${r.jenisPresensi || 'Harian'}</td>
-              <td class="border border-slate-400 px-2 py-1.5 text-center font-semibold text-emerald-700">${jamIn}</td>
-              <td class="border border-slate-400 px-2 py-1.5 text-center font-semibold text-rose-700">${jamOut}</td>
-              <td class="border border-slate-400 px-2 py-1.5 text-center whitespace-nowrap">${r.durasi || '-'}</td>
-              <td class="border border-slate-400 px-2 py-1.5 text-center font-bold">${r.status || 'HADIR'}</td>
-              <td class="border border-slate-400 px-2.5 py-1.5 text-slate-700">${shortLoc}</td>
-            </tr>
-          `;
-        }).join('');
+        tbody.innerHTML = records.map((r, i) => `
+          <tr>
+            <td class="border border-slate-400 px-2 py-1.5 text-center">${i + 1}</td>
+            <td class="border border-slate-400 px-2.5 py-1.5">${formatTanggalIndo(r.tanggal)}</td>
+            <td class="border border-slate-400 px-2 py-1.5 text-center">${r.jenisPresensi || 'Presensi Harian'}</td>
+            <td class="border border-slate-400 px-2 py-1.5 text-center">${r.checkIn || '-'}</td>
+            <td class="border border-slate-400 px-2 py-1.5 text-center">${r.checkOut || '-'}</td>
+            <td class="border border-slate-400 px-2 py-1.5 text-center">${r.durasi || '-'}</td>
+            <td class="border border-slate-400 px-2 py-1.5 text-center font-semibold">${r.status || '-'}</td>
+            <td class="border border-slate-400 px-2.5 py-1.5">${r.lokasiIn || '-'}</td>
+          </tr>
+        `).join('');
       }
 
       const now = new Date();
       const bulanPenuh = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
       document.getElementById('print-sign-date').textContent = `Semarang, ${now.getDate()} ${bulanPenuh[now.getMonth()]} ${now.getFullYear()}`;
       document.getElementById('print-sign-nama').textContent = currentStudent.nama || '-';
+      document.getElementById('print-sign-nik').textContent = `NIK/NIP. ${currentStudent.nik || '-'}`;
 
-      const nomorIdentitas = String(currentStudent.nik || '').replace(/\D/g, '');
-      let labelIdentitas = '';
-      if (nomorIdentitas.length === 18) {
-        labelIdentitas = 'NIP.';
-      } else if (nomorIdentitas.length === 16) {
-        labelIdentitas = 'NIK.';
-      }
-      document.getElementById('print-sign-nik').textContent =
-        labelIdentitas ? `${labelIdentitas} ${nomorIdentitas}` : '';
-
-      Swal.fire({
-        title: 'Ekspor / Cetak Laporan',
-        text: 'Pilih metode penyimpanan dokumen laporan presensi:',
-        icon: 'question',
-        showCancelButton: true,
-        showDenyButton: true,
-        confirmButtonText: 'Unduh File PDF (HP)',
-        denyButtonText: 'Cetak via Printer',
-        cancelButtonText: 'Batal',
-        confirmButtonColor: '#0F3562',
-        denyButtonColor: '#148296'
-      }).then((choice) => {
-        if (choice.isConfirmed) {
-          window.downloadLaporanPdfDirect(periodLabel);
-        } else if (choice.isDenied) {
-          setTimeout(() => window.print(), 150);
-        }
-      });
+      window.print();
     };
 
-    window.downloadLaporanPdfDirect = async function(periodLabel) {
-      const printEl = document.getElementById('print-report-sheet');
-      if (!printEl) return;
-
-      if (typeof html2pdf === 'undefined') {
-        showToast('info', 'Membuka dialog cetak sistem...');
-        window.print();
-        return;
-      }
-
-      showToast('info', 'Menyiapkan file PDF laporan...');
-      const cleanNama = (currentStudent.nama || 'Peserta').replace(/[^a-zA-Z0-9]/g, '_');
-      const cleanPeriode = (periodLabel || 'Rekap').replace(/[^a-zA-Z0-9]/g, '_');
-      const fileName = `Laporan_Presensi_${cleanNama}_${cleanPeriode}.pdf`;
-
-      printEl.classList.remove('hidden');
-      printEl.style.padding = '16px';
-
-      const opt = {
-        margin: [10, 10, 10, 10],
-        filename: fileName,
-        image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true, logging: false },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-      };
-
-      try {
-        await html2pdf().set(opt).from(printEl).save();
-        showToast('success', `PDF "${fileName}" berhasil diunduh ke perangkat Anda!`);
-      } catch (err) {
-        showToast('warning', 'Mengalihkan ke dialog cetak bawaan perangkat...');
-        window.print();
-      } finally {
-        printEl.style.padding = '';
-        printEl.classList.add('hidden');
-      }
-    };
-
-    function renderLocationWithMapLink(locText) {
-      if (!locText || locText === '-') return '-';
-      const coordMatch = locText.match(/\((-?\d+\.\d+),\s*(-?\d+\.\d+)\)/);
+    function renderLocationWithMapLink(lokasiStr) {
+      if (!lokasiStr || lokasiStr === '-') return '-';
+      const coordMatch = lokasiStr.match(/\((-?\d+\.\d+),\s*(-?\d+\.\d+)\)/);
       if (coordMatch) {
         const lat = coordMatch[1];
         const lon = coordMatch[2];
-        return `${locText}<br><a href="https://www.google.com/maps?q=${lat},${lon}" target="_blank" class="inline-block mt-1 text-[11px] font-semibold text-[#148296] underline">Lihat di Google Maps</a>`;
+        const mapUrl = `https://www.google.com/maps?q=${lat},${lon}`;
+        return `${lokasiStr} <a href="${mapUrl}" target="_blank" rel="noopener noreferrer" class="inline-block text-[#148296] font-semibold underline ml-1">Buka Peta</a>`;
       }
-      return locText;
+      return lokasiStr;
     }
+
+    function renderDetailActivitiesList(tanggalStr) {
+      const container = document.getElementById('det-aktivitas-list');
+      if (!container) return;
+
+      const items = (studentActivitiesList || []).filter((a) => a.tanggal === tanggalStr);
+      if (items.length === 0) {
+        container.innerHTML = `<p class="py-3 text-xs text-slate-400">Belum ada aktivitas harian pada tanggal ini.</p>`;
+        return;
+      }
+
+      // Urutkan kronologis dari input pertama ke terbaru untuk penomoran 1, 2, 3...
+      const orderedItems = items.slice().reverse();
+
+      container.innerHTML = orderedItems.map((act, idx) => `
+        <div class="py-3.5 flex items-start justify-between gap-3 relative">
+          <div class="flex items-start gap-3 min-w-0 flex-1">
+            <span class="w-6 h-6 rounded-full bg-[#184377] text-white text-xs font-bold flex items-center justify-center flex-shrink-0 mt-0.5">
+              ${idx + 1}
+            </span>
+            <div class="min-w-0 flex-1">
+              <p class="font-display text-sm sm:text-base font-bold text-slate-800 leading-snug break-words">${act.judul || '-'}</p>
+              <p class="text-xs sm:text-sm text-slate-500 mt-1 leading-relaxed break-words">${act.detail || '-'}</p>
+            </div>
+          </div>
+
+          <div class="relative flex-shrink-0">
+            <button type="button" onclick="event.stopPropagation(); window.toggleActivityActionMenu('${act.idAktivitas}')"
+              title="Opsi Aktivitas"
+              class="p-1.5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer">
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>
+              </svg>
+            </button>
+
+            <div id="act-menu-${act.idAktivitas}"
+              class="activity-action-dropdown hidden absolute right-0 top-8 z-20 w-36 bg-white rounded-xl shadow-lg border border-slate-200 py-1.5 text-xs">
+              <button type="button" onclick="window.handleEditActivityFromDetail('${act.idAktivitas}')"
+                class="w-full px-3.5 py-2 text-left font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer">
+                <svg class="w-3.5 h-3.5 text-[#0F3562]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                </svg>
+                <span>Edit</span>
+              </button>
+              <button type="button" onclick="window.handleDeleteActivityFromDetail('${act.idAktivitas}')"
+                class="w-full px-3.5 py-2 text-left font-semibold text-rose-600 hover:bg-rose-50 flex items-center gap-2 cursor-pointer">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                </svg>
+                <span>Hapus</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.toggleActivityActionMenu = function(idAktivitas) {
+      const target = document.getElementById(`act-menu-${idAktivitas}`);
+      const wasHidden = target ? target.classList.contains('hidden') : true;
+      document.querySelectorAll('.activity-action-dropdown').forEach((el) => el.classList.add('hidden'));
+      if (target && wasHidden) {
+        target.classList.remove('hidden');
+      }
+    };
+
+    window.openAddActivityFromDetail = function() {
+      window.openAktivitasHarianView({
+        returnTo: 'detail',
+        tanggal: currentDetailDate || getTodayDateString()
+      });
+    };
+
+    window.handleEditActivityFromDetail = function(idAktivitas) {
+      document.querySelectorAll('.activity-action-dropdown').forEach((el) => el.classList.add('hidden'));
+      const act = (studentActivitiesList || []).find((a) => a.idAktivitas === idAktivitas);
+      if (!act) return;
+      window.openAktivitasHarianView({
+        returnTo: 'detail',
+        tanggal: act.tanggal || currentDetailDate || getTodayDateString(),
+        editActivity: act
+      });
+    };
+
+    window.handleDeleteActivityFromDetail = async function(idAktivitas) {
+      document.querySelectorAll('.activity-action-dropdown').forEach((el) => el.classList.add('hidden'));
+      const confirmRes = await Swal.fire({
+        title: 'Hapus Aktivitas?',
+        text: 'Laporan aktivitas harian ini akan dihapus permanen.',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#e11d48',
+        cancelButtonColor: '#64748b',
+        confirmButtonText: 'Ya, Hapus',
+        cancelButtonText: 'Batal'
+      });
+
+      if (!confirmRes.isConfirmed) return;
+
+      showToast('info', 'Menghapus aktivitas...');
+      try {
+        const res = await callBackend('deleteDailyActivity', {
+          nik: currentStudent.nik,
+          idAktivitas: idAktivitas
+        });
+
+        if (res && res.success) {
+          studentActivitiesList = res.activities || [];
+          updateBerandaAktivitasBadge();
+          if (currentDetailDate) {
+            renderDetailActivitiesList(currentDetailDate);
+          }
+          showToast('success', res.message || 'Aktivitas harian berhasil dihapus!');
+        } else {
+          showToast('error', (res && res.message) || 'Gagal menghapus aktivitas.');
+        }
+      } catch (err) {
+        showToast('error', 'Terjadi kesalahan: ' + err.message);
+      }
+    };
 
     window.openDetailPresensiView = function(idx, returnTab = 'beranda') {
       const rec = studentHistoryList[idx];
       if (!rec) return;
       detailReturnTab = returnTab;
+      currentDetailIndex = idx;
+      currentDetailDate = rec.tanggal;
 
       hideAllMainViews();
       document.getElementById('view-detail-presensi').classList.remove('hidden');
@@ -2404,6 +2201,8 @@
       document.getElementById('det-ttd-out-box').innerHTML = rec.ttdOut
         ? `TTD Pulang: <a href="${rec.ttdOut}" target="_blank" class="text-[#148296] font-semibold underline">Lihat TTD</a>`
         : 'TTD Pulang: -';
+
+      renderDetailActivitiesList(rec.tanggal);
 
       window.scrollTo({ top: 0, behavior: 'smooth' });
     };
@@ -2492,14 +2291,16 @@
             ${item.htmlContent}
           </div>
         `,
+        showCloseButton: true,
         confirmButtonText: 'Saya Mengerti',
-        confirmButtonColor: '#0F3562',
         buttonsStyling: false,
         customClass: {
-          popup: 'rounded-3xl p-5 sm:p-6 shadow-2xl border border-slate-100 max-w-md',
-          confirmButton: 'w-full mt-5 py-2.5 px-5 rounded-xl bg-[#0F3562] hover:bg-[#0b284b] text-white text-sm font-semibold transition-colors cursor-pointer'
-        },
-        showCloseButton: true
+          popup: 'rounded-3xl p-6 max-w-sm w-full shadow-2xl border border-slate-100 font-sans',
+          htmlContainer: '!m-0',
+          actions: 'w-full mt-5',
+          confirmButton: 'w-full py-2.5 px-4 rounded-xl text-sm font-semibold text-white bg-[#0F3562] hover:bg-[#0b284b] shadow-md transition-colors cursor-pointer',
+          closeButton: 'text-slate-400 hover:text-slate-600 focus:outline-none'
+        }
       });
     };
 
@@ -2507,7 +2308,7 @@
       currentStudent = null;
       currentAttendance = null;
       studentHistoryList = [];
-      studentDailyActivities = [];
+      studentActivitiesList = [];
       try { localStorage.removeItem('epresensi_last_nik'); } catch (e) {}
 
       document.getElementById('input-nik').value = '';
@@ -2606,7 +2407,7 @@
           currentStudent = res.student;
           currentAttendance = res.attendance;
           studentHistoryList = res.history || [];
-          studentDailyActivities = res.activities || [];
+          studentActivitiesList = res.activities || [];
 
           try { localStorage.setItem('epresensi_last_nik', currentStudent.nik); } catch (e) {}
 
@@ -3320,54 +3121,73 @@
       window.openMonthlyReportView();
     };
 
-    function populateProgramDropdown() {
-      const progSelect = document.getElementById('admin-filter-program');
-      if (!progSelect) return;
-      const currentVal = progSelect.value;
+    function getProgramByRecord(r) {
+      if (r.program) return String(r.program).trim();
+      if (typeof allStudentsCache !== 'undefined' && Array.isArray(allStudentsCache)) {
+        const foundStudent = allStudentsCache.find((s) => String(s.nik) === String(r.nik));
+        if (foundStudent && foundStudent.program) return String(foundStudent.program).trim();
+      }
+      return '';
+    }
 
-      const progSet = new Set();
-      (allStudentsCache || []).forEach((s) => {
-        if (s.program && s.program.trim()) progSet.add(s.program.trim());
+    function populateRekapProgramDropdown(records) {
+      const selectEl = document.getElementById('admin-filter-program');
+      if (!selectEl) return;
+
+      const currentVal = selectEl.value;
+      const programSet = new Set();
+
+      records.forEach((r) => {
+        const prog = getProgramByRecord(r);
+        if (prog) programSet.add(prog);
       });
-      (allRekapRecordsCache || []).forEach((r) => {
-        const p = getProgramByRecord(r);
-        if (p && p.trim()) progSet.add(p.trim());
+
+      if (typeof allStudentsCache !== 'undefined' && Array.isArray(allStudentsCache)) {
+        allStudentsCache.forEach((s) => {
+          if (s.program) programSet.add(String(s.program).trim());
+        });
+      }
+
+      const sortedPrograms = [...programSet].sort();
+      selectEl.innerHTML = '<option value="">Semua Program</option>';
+      sortedPrograms.forEach((prog) => {
+        const opt = document.createElement('option');
+        opt.value = prog;
+        opt.textContent = prog;
+        selectEl.appendChild(opt);
       });
 
-      const sortedProgs = Array.from(progSet).sort((a, b) => a.localeCompare(b));
-      progSelect.innerHTML = `<option value="">Semua Program</option>` +
-        sortedProgs.map((p) => `<option value="${p}">${p}</option>`).join('');
-
-      if (currentVal && sortedProgs.includes(currentVal)) {
-        progSelect.value = currentVal;
+      if (sortedPrograms.includes(currentVal)) {
+        selectEl.value = currentVal;
       }
     }
 
-    function renderAdminRekapRows() {
+    function renderAdminRekapTable() {
       const tbody = document.getElementById('admin-rekap-tbody');
       const countEl = document.getElementById('admin-rekap-count');
-      const selectedProgram = document.getElementById('admin-filter-program')?.value || '';
+      const selectEl = document.getElementById('admin-filter-program');
+      const selectedProgram = selectEl ? selectEl.value : '';
 
-      const rows = (allRekapRecordsCache || []).filter((r) => {
+      const filteredRows = allRekapRecordsCache.filter((r) => {
         if (!selectedProgram) return true;
         return getProgramByRecord(r) === selectedProgram;
       });
 
-      countEl.textContent = `${rows.length} Data`;
+      countEl.textContent = `${filteredRows.length} Data`;
 
-      if (rows.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-400">Tidak ada data absensi sesuai filter.</td></tr>`;
+      if (filteredRows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-400">Tidak ada data absensi.</td></tr>`;
         return;
       }
 
-      tbody.innerHTML = rows.map((r) => {
-        const progLabel = getProgramByRecord(r);
+      tbody.innerHTML = filteredRows.map((r) => {
+        const progName = getProgramByRecord(r);
         return `
           <tr class="hover:bg-slate-50">
             <td class="p-3 font-medium text-slate-700 whitespace-nowrap">${r.tanggal}</td>
             <td class="p-3">
               <p class="font-bold text-slate-800">${r.nama}</p>
-              <p class="text-[11px] text-slate-400">${r.nik}${progLabel ? ` • <span class="text-[#0F3562] font-medium">${progLabel}</span>` : ''}</p>
+              <p class="text-[11px] text-slate-400">${r.nik}${progName ? ` • <span class="text-[#0F3562] font-medium">${progName}</span>` : ''}</p>
             </td>
             <td class="p-3 whitespace-nowrap">
               <span class="px-2 py-0.5 rounded-md bg-sky-50 text-[#0F3562] font-semibold text-[11px]">${r.jenisPresensi || 'Presensi Harian'}</span>
@@ -3398,11 +3218,8 @@
       tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-400">Memuat data absensi...</td></tr>`;
 
       try {
-        if (!allStudentsCache || allStudentsCache.length === 0) {
-          const studRes = await callBackend('getAllStudents', { pin: adminSessionPin });
-          if (studRes && studRes.success) {
-            allStudentsCache = studRes.students || [];
-          }
+        if (typeof allStudentsCache !== 'undefined' && allStudentsCache.length === 0 && typeof loadAdminStudents === 'function') {
+          await loadAdminStudents();
         }
 
         const res = await callBackend('getAttendanceRecords', { pin: adminSessionPin, dateFilter: dateFilter });
@@ -3410,13 +3227,18 @@
           tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-rose-500">${res ? res.message : 'Gagal memuat'}</td></tr>`;
           return;
         }
+
         allRekapRecordsCache = res.records || [];
-        populateProgramDropdown();
-        renderAdminRekapRows();
+        populateRekapProgramDropdown(allRekapRecordsCache);
+        renderAdminRekapTable();
       } catch (err) {
         tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-rose-500">${err.message}</td></tr>`;
       }
     }
+
+    document.getElementById('admin-filter-program')?.addEventListener('change', () => {
+      renderAdminRekapTable();
+    });
 
     async function loadAdminStudents() {
       const tbody = document.getElementById('admin-students-tbody');
@@ -3603,7 +3425,7 @@
         const pinVal = document.getElementById('input-admin-pin').value.trim();
         const btn = document.getElementById('btn-verify-pin');
         btn.disabled = true;
-        btn.textContent = '...';
+        btn.textContent = 'memproses ...';
 
         try {
           const res = await callBackend('verifyAdminPin', { pin: pinVal });
@@ -3643,12 +3465,11 @@
         const d = document.getElementById('admin-filter-date').value;
         loadAdminRekap(d || 'ALL');
       });
-      document.getElementById('admin-filter-program').addEventListener('change', () => {
-        renderAdminRekapRows();
-      });
+
       document.getElementById('btn-filter-all-date').addEventListener('click', () => {
         document.getElementById('admin-filter-date').value = '';
-        document.getElementById('admin-filter-program').value = '';
+        const selectProgram = document.getElementById('admin-filter-program');
+        if (selectProgram) selectProgram.value = '';
         loadAdminRekap('ALL');
       });
 
@@ -3807,10 +3628,9 @@
       setupEvidenceListeners();
       setupAdminListeners();
 
-      try {
-        const s = await callBackend('getInitialSettings');
-        if (s) applyUpdatedSettings(s);
-      } catch (e) {}
+      document.addEventListener('click', () => {
+        document.querySelectorAll('.activity-action-dropdown').forEach((el) => el.classList.add('hidden'));
+      });
 
       try {
         const savedNik = localStorage.getItem('epresensi_last_nik');
