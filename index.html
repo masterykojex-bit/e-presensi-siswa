@@ -1874,6 +1874,16 @@
     // 1. EXPORT REKAP ABSENSI KE .XLSX ASLI
     // ==========================================
     function exportRekapToExcel() {
+      if (typeof XLSX === 'undefined') {
+        Swal.fire({
+          icon: 'error',
+          title: 'Library Excel Belum Siap',
+          text: 'Gagal memuat modul Excel. Silakan muat ulang (refresh) halaman dan coba lagi.',
+          confirmButtonColor: '#0F3562'
+        });
+        return;
+      }
+
       const selectedProgram = document.getElementById('admin-filter-program')?.value || '';
       const selectedDate = document.getElementById('admin-filter-date')?.value || '';
 
@@ -1897,7 +1907,7 @@
         [
           'No', 'Tanggal', 'NIK', 'Nama Peserta', 'Nama Program',
           'Jenis Presensi', 'Jam Masuk', 'Jam Pulang', 'Status',
-          'Durasi', 'Lokasi Masuk', 'Link Foto Masuk', 'Link TTD Masuk', 'Link Foto Pulang'
+          'Durasi', 'Lokasi Masuk', 'Foto Masuk', 'TTD Masuk', 'Foto Pulang', 'TTD Pulang'
         ]
       ];
 
@@ -1915,15 +1925,38 @@
           r.status || '-',
           r.durasi || '-',
           r.lokasiIn || '-',
-          r.fotoIn || '-',
-          r.ttdIn || '-',
-          r.fotoOut || '-'
+          r.fotoIn ? 'Lihat Foto Masuk' : '-',
+          r.ttdIn ? 'Lihat TTD Masuk' : '-',
+          r.fotoOut ? 'Lihat Foto Pulang' : '-',
+          r.ttdOut ? 'Lihat TTD Pulang' : '-'
         ]);
       });
 
-      // Buat Workbook & Worksheet .xlsx asli
       const wb = XLSX.utils.book_new();
       const ws = XLSX.utils.aoa_to_sheet(wsData);
+
+      // Pasang Hyperlink klik langsung pada kolom L (11), M (12), N (13), dan O (14)
+      dataToExport.forEach((r, index) => {
+        const rowIdx = index + 1; // Baris 0 adalah header, data mulai dari baris 1
+        const linkMappings = [
+          { colIdx: 11, url: r.fotoIn,  tooltip: 'Klik untuk membuka Foto Check-In' },
+          { colIdx: 12, url: r.ttdIn,   tooltip: 'Klik untuk membuka TTD Check-In' },
+          { colIdx: 13, url: r.fotoOut, tooltip: 'Klik untuk membuka Foto Check-Out' },
+          { colIdx: 14, url: r.ttdOut,  tooltip: 'Klik untuk membuka TTD Check-Out' }
+        ];
+
+        linkMappings.forEach((item) => {
+          if (item.url && String(item.url).startsWith('http')) {
+            const cellAddress = XLSX.utils.encode_cell({ r: rowIdx, c: item.colIdx });
+            if (ws[cellAddress]) {
+              ws[cellAddress].l = {
+                Target: String(item.url).trim(),
+                Tooltip: item.tooltip
+              };
+            }
+          }
+        });
+      });
 
       // Atur lebar kolom agar rapi saat dibuka di Excel
       ws['!cols'] = [
@@ -1938,9 +1971,10 @@
         { wch: 14 }, // Status
         { wch: 16 }, // Durasi
         { wch: 28 }, // Lokasi Masuk
-        { wch: 30 }, // Link Foto Masuk
-        { wch: 30 }, // Link TTD Masuk
-        { wch: 30 }  // Link Foto Pulang
+        { wch: 18 }, // Foto Masuk
+        { wch: 18 }, // TTD Masuk
+        { wch: 18 }, // Foto Pulang
+        { wch: 18 }  // TTD Pulang
       ];
 
       XLSX.utils.book_append_sheet(wb, ws, 'Rekap Absensi');
@@ -1951,20 +1985,101 @@
       const safeDateName = selectedDate ? `_${selectedDate}` : '_Semua_Tanggal';
       const fileName = `Rekap_Absensi${safeProgName}${safeDateName}.xlsx`;
 
-      // Langsung unduh file .xlsx asli tanpa peringatan Excel
       XLSX.writeFile(wb, fileName);
-
-      if (typeof XLSX === 'undefined') {
-        Swal.fire({
-          icon: 'error',
-          title: 'Library Excel Belum Siap',
-          text: 'Gagal memuat modul Excel. Silakan muat ulang (refresh) halaman dan pastikan koneksi internet stabil.',
-          confirmButtonColor: '#0F3562'
-        });
-        return;
-      }
-
     }
+
+    // function exportRekapToExcel() {
+    //   const selectedProgram = document.getElementById('admin-filter-program')?.value || '';
+    //   const selectedDate = document.getElementById('admin-filter-date')?.value || '';
+
+    //   const dataToExport = (allRekapRecordsCache || []).filter((r) => {
+    //     if (!selectedProgram) return true;
+    //     return getProgramByRecord(r) === selectedProgram;
+    //   });
+
+    //   if (dataToExport.length === 0) {
+    //     Swal.fire({
+    //       icon: 'warning',
+    //       title: 'Data Kosong',
+    //       text: 'Tidak ada data absensi untuk diexport pada filter saat ini.',
+    //       confirmButtonColor: '#0F3562'
+    //     });
+    //     return;
+    //   }
+
+    //   // Susun baris header dan data
+    //   const wsData = [
+    //     [
+    //       'No', 'Tanggal', 'NIK', 'Nama Peserta', 'Nama Program',
+    //       'Jenis Presensi', 'Jam Masuk', 'Jam Pulang', 'Status',
+    //       'Durasi', 'Lokasi Masuk', 'Link Foto Masuk', 'Link TTD Masuk', 'Link Foto Pulang'
+    //     ]
+    //   ];
+
+    //   dataToExport.forEach((r, index) => {
+    //     const progName = getProgramByRecord(r) || '-';
+    //     wsData.push([
+    //       index + 1,
+    //       r.tanggal || '-',
+    //       String(r.nik || '-'),
+    //       r.nama || '-',
+    //       progName,
+    //       r.jenisPresensi || 'Presensi Harian',
+    //       r.checkIn || '-',
+    //       r.checkOut || '-',
+    //       r.status || '-',
+    //       r.durasi || '-',
+    //       r.lokasiIn || '-',
+    //       r.fotoIn || '-',
+    //       r.ttdIn || '-',
+    //       r.fotoOut || '-'
+    //     ]);
+    //   });
+
+    //   // Buat Workbook & Worksheet .xlsx asli
+    //   const wb = XLSX.utils.book_new();
+    //   const ws = XLSX.utils.aoa_to_sheet(wsData);
+
+    //   // Atur lebar kolom agar rapi saat dibuka di Excel
+    //   ws['!cols'] = [
+    //     { wch: 5 },  // No
+    //     { wch: 13 }, // Tanggal
+    //     { wch: 20 }, // NIK
+    //     { wch: 25 }, // Nama Peserta
+    //     { wch: 25 }, // Nama Program
+    //     { wch: 18 }, // Jenis Presensi
+    //     { wch: 12 }, // Jam Masuk
+    //     { wch: 12 }, // Jam Pulang
+    //     { wch: 14 }, // Status
+    //     { wch: 16 }, // Durasi
+    //     { wch: 28 }, // Lokasi Masuk
+    //     { wch: 30 }, // Link Foto Masuk
+    //     { wch: 30 }, // Link TTD Masuk
+    //     { wch: 30 }  // Link Foto Pulang
+    //   ];
+
+    //   XLSX.utils.book_append_sheet(wb, ws, 'Rekap Absensi');
+
+    //   const safeProgName = selectedProgram
+    //     ? '_' + selectedProgram.replace(/[^a-zA-Z0-9]/g, '_').substring(0, 25)
+    //     : '_Semua_Program';
+    //   const safeDateName = selectedDate ? `_${selectedDate}` : '_Semua_Tanggal';
+    //   const fileName = `Rekap_Absensi${safeProgName}${safeDateName}.xlsx`;
+
+    //   // Langsung unduh file .xlsx asli tanpa peringatan Excel
+    //   XLSX.writeFile(wb, fileName);
+
+    //   if (typeof XLSX === 'undefined') {
+    //     Swal.fire({
+    //       icon: 'error',
+    //       title: 'Library Excel Belum Siap',
+    //       text: 'Gagal memuat modul Excel. Silakan muat ulang (refresh) halaman dan pastikan koneksi internet stabil.',
+    //       confirmButtonColor: '#0F3562'
+    //     });
+    //     return;
+    //   }
+
+    // }
 
     document.getElementById('btn-export-rekap')?.addEventListener('click', exportRekapToExcel);
 
@@ -1974,6 +2089,16 @@
     function exportAdminActivitiesToExcel() {
       if (!allAdminActivitiesCache || !allAdminActivitiesCache.length) {
         showToast('warning', 'Tidak ada data aktivitas untuk diexport.');
+        return;
+      }
+
+      if (typeof XLSX === 'undefined') {
+        Swal.fire({
+          icon: 'error',
+          title: 'Library Excel Belum Siap',
+          text: 'Gagal memuat modul Excel. Silakan muat ulang (refresh) halaman dan pastikan koneksi internet stabil.',
+          confirmButtonColor: '#0F3562'
+        });
         return;
       }
 
@@ -2010,16 +2135,6 @@
 
       XLSX.utils.book_append_sheet(wb, ws, 'Aktivitas Harian');
       XLSX.writeFile(wb, `Rekap_Aktivitas_Harian_${getTodayDateString()}.xlsx`);
-
-      if (typeof XLSX === 'undefined') {
-        Swal.fire({
-          icon: 'error',
-          title: 'Library Excel Belum Siap',
-          text: 'Gagal memuat modul Excel. Silakan muat ulang (refresh) halaman dan pastikan koneksi internet stabil.',
-          confirmButtonColor: '#0F3562'
-        });
-        return;
-      }
 
     }
 
