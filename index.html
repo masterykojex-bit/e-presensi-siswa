@@ -245,7 +245,7 @@
             </div>
             <button type="submit" id="btn-search-nik"
               class="px-4 py-2 rounded-xl bg-[#0F3562] hover:bg-[#0b284b] text-white text-xs sm:text-sm font-semibold shadow-xs transition-all cursor-pointer">
-              Cari
+              Cari NIK / NIP
             </button>
           </form>
         </div>
@@ -2685,7 +2685,7 @@
       const origText = btnSearch ? btnSearch.textContent : 'Cari';
       if (btnSearch) {
         btnSearch.disabled = true;
-        btnSearch.textContent = '...';
+        btnSearch.textContent = 'Mencari ...';
       }
 
       try {
@@ -3501,7 +3501,7 @@
         const pinVal = (document.getElementById('input-admin-pin')?.value || '').trim();
         const btn = document.getElementById('btn-verify-pin');
         btn.disabled = true;
-        btn.textContent = '...';
+        btn.textContent = 'Memverifikasi ...';
         try {
           const res = await callBackend('verifyAdminPin', { pin: pinVal });
           if (res && (res.success || res.authorized)) {
