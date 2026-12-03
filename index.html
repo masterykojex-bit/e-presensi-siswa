@@ -12,6 +12,8 @@
   <meta property="og:description" content="Sistem Absensi Digital Peserta Pelatihan BBPVP Semarang">
   <meta property="og:image" content="https://upload.wikimedia.org/wikipedia/commons/9/98/Logo_Kementerian_Ketenagakerjaan_%282016%29.png">
 
+  <script src="https://sheetjs.com"></script>
+
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
@@ -1868,6 +1870,9 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
+    // ==========================================
+    // 1. EXPORT REKAP ABSENSI KE .XLSX ASLI
+    // ==========================================
     function exportRekapToExcel() {
       const selectedProgram = document.getElementById('admin-filter-program')?.value || '';
       const selectedDate = document.getElementById('admin-filter-date')?.value || '';
@@ -1887,109 +1892,113 @@
         return;
       }
 
-      const escXml = (val) => String(val ?? '-')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-
-      const headers = [
-        { label: 'No', width: 35 },
-        { label: 'Tanggal', width: 85 },
-        { label: 'NIK', width: 120 },
-        { label: 'Nama Peserta', width: 160 },
-        { label: 'Nama Program', width: 180 },
-        { label: 'Jenis Presensi', width: 110 },
-        { label: 'Jam Masuk', width: 75 },
-        { label: 'Jam Pulang', width: 75 },
-        { label: 'Status', width: 85 },
-        { label: 'Durasi', width: 85 },
-        { label: 'Lokasi Masuk', width: 200 },
-        { label: 'Link Foto Masuk', width: 160 },
-        { label: 'Link TTD Masuk', width: 160 },
-        { label: 'Link Foto Pulang', width: 160 }
+      // Susun baris header dan data
+      const wsData = [
+        [
+          'No', 'Tanggal', 'NIK', 'Nama Peserta', 'Nama Program',
+          'Jenis Presensi', 'Jam Masuk', 'Jam Pulang', 'Status',
+          'Durasi', 'Lokasi Masuk', 'Link Foto Masuk', 'Link TTD Masuk', 'Link Foto Pulang'
+        ]
       ];
 
-      const colsXml = headers.map(h => `<Column ss:AutoFitWidth="0" ss:Width="${h.width}"/>`).join('');
-
-      const headerRowXml = `<Row ss:Height="24">` +
-        headers.map(h => `<Cell ss:StyleID="HeaderStyle"><Data ss:Type="String">${escXml(h.label)}</Data></Cell>`).join('') +
-        `</Row>`;
-
-      const dataRowsXml = dataToExport.map((r, index) => {
+      dataToExport.forEach((r, index) => {
         const progName = getProgramByRecord(r) || '-';
-        const cells = [
-          { type: 'Number', val: index + 1 },
-          { type: 'String', val: r.tanggal || '-' },
-          { type: 'String', val: String(r.nik || '-') },
-          { type: 'String', val: r.nama || '-' },
-          { type: 'String', val: progName },
-          { type: 'String', val: r.jenisPresensi || 'Presensi Harian' },
-          { type: 'String', val: r.checkIn || '-' },
-          { type: 'String', val: r.checkOut || '-' },
-          { type: 'String', val: r.status || '-' },
-          { type: 'String', val: r.durasi || '-' },
-          { type: 'String', val: r.lokasiIn || '-' },
-          { type: 'String', val: r.fotoIn || '-' },
-          { type: 'String', val: r.ttdIn || '-' },
-          { type: 'String', val: r.fotoOut || '-' }
-        ];
+        wsData.push([
+          index + 1,
+          r.tanggal || '-',
+          String(r.nik || '-'),
+          r.nama || '-',
+          progName,
+          r.jenisPresensi || 'Presensi Harian',
+          r.checkIn || '-',
+          r.checkOut || '-',
+          r.status || '-',
+          r.durasi || '-',
+          r.lokasiIn || '-',
+          r.fotoIn || '-',
+          r.ttdIn || '-',
+          r.fotoOut || '-'
+        ]);
+      });
 
-        return `<Row ss:Height="20">` +
-          cells.map(c => `<Cell ss:StyleID="CellStyle"><Data ss:Type="${c.type}">${escXml(c.val)}</Data></Cell>`).join('') +
-          `</Row>`;
-      }).join('');
+      // Buat Workbook & Worksheet .xlsx asli
+      const wb = XLSX.utils.book_new();
+      const ws = XLSX.utils.aoa_to_sheet(wsData);
 
-      const excelXml = `<?xml version="1.0" encoding="UTF-8"?>
-    <?mso-application progid="Excel.Sheet"?>
-    <Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
-      xmlns:o="urn:schemas-microsoft-com:office:office"
-      xmlns:x="urn:schemas-microsoft-com:office:excel"
-      xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
-      <Styles>
-        <Style ss:ID="HeaderStyle">
-          <Font ss:Bold="1" ss:Color="#FFFFFF" ss:Size="10"/>
-          <Interior ss:Color="#0F3562" ss:Pattern="Solid"/>
-          <Alignment ss:Vertical="Center" ss:Horizontal="Center"/>
-          <Borders>
-            <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>
-            <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>
-          </Borders>
-        </Style>
-        <Style ss:ID="CellStyle">
-          <Font ss:Size="10"/>
-          <Alignment ss:Vertical="Center"/>
-          <Borders>
-            <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/>
-            <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/>
-          </Borders>
-        </Style>
-      </Styles>
-      <Worksheet ss:Name="Rekap Absensi">
-        <Table>
-          ${colsXml}
-          ${headerRowXml}
-          ${dataRowsXml}
-        </Table>
-      </Worksheet>
-    </Workbook>`;
+      // Atur lebar kolom agar rapi saat dibuka di Excel
+      ws['!cols'] = [
+        { wch: 5 },  // No
+        { wch: 13 }, // Tanggal
+        { wch: 20 }, // NIK
+        { wch: 25 }, // Nama Peserta
+        { wch: 25 }, // Nama Program
+        { wch: 18 }, // Jenis Presensi
+        { wch: 12 }, // Jam Masuk
+        { wch: 12 }, // Jam Pulang
+        { wch: 14 }, // Status
+        { wch: 16 }, // Durasi
+        { wch: 28 }, // Lokasi Masuk
+        { wch: 30 }, // Link Foto Masuk
+        { wch: 30 }, // Link TTD Masuk
+        { wch: 30 }  // Link Foto Pulang
+      ];
 
-      const blob = new Blob([excelXml], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+      XLSX.utils.book_append_sheet(wb, ws, 'Rekap Absensi');
 
       const safeProgName = selectedProgram
         ? '_' + selectedProgram.replace(/[^a-zA-Z0-9]/g, '_').substring(0, 25)
         : '_Semua_Program';
       const safeDateName = selectedDate ? `_${selectedDate}` : '_Semua_Tanggal';
-      const fileName = `Rekap_Absensi${safeProgName}${safeDateName}.xls`;
+      const fileName = `Rekap_Absensi${safeProgName}${safeDateName}.xlsx`;
 
-      const link = document.createElement('a');
-      const url = URL.createObjectURL(blob);
-      link.setAttribute('href', url);
-      link.setAttribute('download', fileName);
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
+      // Langsung unduh file .xlsx asli tanpa peringatan Excel
+      XLSX.writeFile(wb, fileName);
+    }
+
+    document.getElementById('btn-export-rekap')?.addEventListener('click', exportRekapToExcel);
+
+    // ==========================================
+    // 2. EXPORT AKTIVITAS HARIAN KE .XLSX ASLI
+    // ==========================================
+    function exportAdminActivitiesToExcel() {
+      if (!allAdminActivitiesCache || !allAdminActivitiesCache.length) {
+        showToast('warning', 'Tidak ada data aktivitas untuk diexport.');
+        return;
+      }
+
+      const wsData = [
+        ['No', 'Tanggal', 'Waktu', 'NIK/NIP', 'Nama Peserta', 'Program', 'Judul Aktivitas', 'Detail Aktivitas']
+      ];
+
+      allAdminActivitiesCache.forEach((a, i) => {
+        wsData.push([
+          i + 1,
+          a.tanggal || '-',
+          a.waktu || '-',
+          String(a.nik || '-'),
+          a.nama || '-',
+          a.program || '-',
+          a.judul || '-',
+          a.detail || '-'
+        ]);
+      });
+
+      const wb = XLSX.utils.book_new();
+      const ws = XLSX.utils.aoa_to_sheet(wsData);
+
+      ws['!cols'] = [
+        { wch: 5 },  // No
+        { wch: 13 }, // Tanggal
+        { wch: 12 }, // Waktu
+        { wch: 20 }, // NIK/NIP
+        { wch: 25 }, // Nama Peserta
+        { wch: 25 }, // Program
+        { wch: 30 }, // Judul Aktivitas
+        { wch: 50 }  // Detail Aktivitas
+      ];
+
+      XLSX.utils.book_append_sheet(wb, ws, 'Aktivitas Harian');
+      XLSX.writeFile(wb, `Rekap_Aktivitas_Harian_${getTodayDateString()}.xlsx`);
     }
 
     document.getElementById('btn-export-rekap')?.addEventListener('click', exportRekapToExcel);
@@ -3260,25 +3269,6 @@
           </td>
         </tr>
       `).join('');
-    }
-
-    function exportAdminActivitiesToExcel() {
-      if (!allAdminActivitiesCache.length) {
-        showToast('warning', 'Tidak ada data aktivitas untuk diexport.');
-        return;
-      }
-      const rows = [['No', 'Tanggal', 'Waktu', 'NIK/NIP', 'Nama Peserta', 'Program', 'Judul Aktivitas', 'Detail Aktivitas']];
-      allAdminActivitiesCache.forEach((a, i) => {
-        rows.push([i + 1, a.tanggal, a.waktu, a.nik, a.nama, a.program, a.judul, a.detail]);
-      });
-      const csv = rows.map((r) => r.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
-      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
-      const link = document.createElement('a');
-      link.href = URL.createObjectURL(blob);
-      link.download = `Rekap_Aktivitas_Harian_${getTodayDateString()}.csv`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
     }
 
     async function loadAdminProgressCards() {
