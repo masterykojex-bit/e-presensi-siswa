@@ -1953,6 +1953,17 @@
 
       // Langsung unduh file .xlsx asli tanpa peringatan Excel
       XLSX.writeFile(wb, fileName);
+
+      if (typeof XLSX === 'undefined') {
+        Swal.fire({
+          icon: 'error',
+          title: 'Library Excel Belum Siap',
+          text: 'Gagal memuat modul Excel. Silakan muat ulang (refresh) halaman dan pastikan koneksi internet stabil.',
+          confirmButtonColor: '#0F3562'
+        });
+        return;
+      }
+
     }
 
     document.getElementById('btn-export-rekap')?.addEventListener('click', exportRekapToExcel);
@@ -1999,6 +2010,17 @@
 
       XLSX.utils.book_append_sheet(wb, ws, 'Aktivitas Harian');
       XLSX.writeFile(wb, `Rekap_Aktivitas_Harian_${getTodayDateString()}.xlsx`);
+
+      if (typeof XLSX === 'undefined') {
+        Swal.fire({
+          icon: 'error',
+          title: 'Library Excel Belum Siap',
+          text: 'Gagal memuat modul Excel. Silakan muat ulang (refresh) halaman dan pastikan koneksi internet stabil.',
+          confirmButtonColor: '#0F3562'
+        });
+        return;
+      }
+
     }
 
     document.getElementById('btn-export-rekap')?.addEventListener('click', exportRekapToExcel);
