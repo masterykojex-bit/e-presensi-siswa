@@ -316,6 +316,45 @@
         </svg>
       </div>
 
+      <!-- Kartu Statistik Kehadiran Peserta (Otomatis muncul setelah NIK ditemukan) -->
+      <div id="beranda-stats-card" class="hidden bg-white rounded-2xl border border-slate-100 p-4 shadow-xs space-y-3.5">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h3 class="font-display text-sm sm:text-base font-bold text-slate-800">Statistik Kehadiran Saya</h3>
+            <p class="text-[11px] text-slate-400">Ringkasan kedisiplinan & jam pelatihan</p>
+          </div>
+          <span id="user-total-jam-badge" class="px-2.5 py-1 rounded-xl bg-[#0F3562]/10 text-[#0F3562] text-[11px] font-bold flex-shrink-0">
+            0 jam 0 mnt
+          </span>
+        </div>
+
+        <!-- 3 Mini KPI -->
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="p-2 rounded-xl bg-slate-50 border border-slate-100">
+            <p class="text-[10px] font-medium text-slate-500">Total Hadir</p>
+            <p id="user-stat-total" class="text-base font-display font-bold text-[#0F3562] mt-0.5">0</p>
+          </div>
+          <div class="p-2 rounded-xl bg-emerald-50/70 border border-emerald-100">
+            <p class="text-[10px] font-medium text-slate-500">Tepat Waktu</p>
+            <p id="user-stat-tepat" class="text-base font-display font-bold text-emerald-600 mt-0.5">0</p>
+          </div>
+          <div class="p-2 rounded-xl bg-rose-50/70 border border-rose-100">
+            <p class="text-[10px] font-medium text-slate-500">Terlambat</p>
+            <p id="user-stat-telat" class="text-base font-display font-bold text-rose-500 mt-0.5">0</p>
+          </div>
+        </div>
+
+        <!-- Grid 2 Grafik Ringkas: Donat Rasio & Batang Durasi 7 Hari Terakhir -->
+        <div class="grid grid-cols-1 sm:grid-cols-5 gap-3 pt-1 items-center">
+          <div class="sm:col-span-2 relative h-36 flex items-center justify-center">
+            <canvas id="chartUserDonut"></canvas>
+          </div>
+          <div class="sm:col-span-3 relative h-36">
+            <canvas id="chartUserDurasi"></canvas>
+          </div>
+        </div>
+      </div>
+
       <!-- Rekap Presensi Section -->
       <div>
         <div class="flex items-center justify-between mb-2.5 px-1">
@@ -2249,9 +2288,128 @@
 
     document.getElementById('btn-export-rekap')?.addEventListener('click', exportRekapToExcel);
 
+    let userDonutChartInst = null;
+    let userDurasiChartInst = null;
+
+    function renderUserStatistikCharts() {
+      const card = document.getElementById('beranda-stats-card');
+      if (!card) return;
+
+      if (!currentStudent || !studentHistoryList || studentHistoryList.length === 0) {
+        card.classList.add('hidden');
+        return;
+      }
+
+      card.classList.remove('hidden');
+
+      let countTepat = 0;
+      let countTelat = 0;
+      let totalMinutes = 0;
+
+      studentHistoryList.forEach((rec) => {
+        if (String(rec.status || '').toUpperCase() === 'TERLAMBAT') countTelat++;
+        else countTepat++;
+
+        if (rec.durasi && rec.durasi.indexOf('jam') !== -1) {
+          const jamM = rec.durasi.match(/(\d+)\s*jam/);
+          const mntM = rec.durasi.match(/(\d+)\s*menit/);
+          if (jamM) totalMinutes += parseInt(jamM[1], 10) * 60;
+          if (mntM) totalMinutes += parseInt(mntM[1], 10);
+        }
+      });
+
+      const total = studentHistoryList.length;
+      const totJam = Math.floor(totalMinutes / 60);
+      const sisaMnt = totalMinutes % 60;
+
+      document.getElementById('user-stat-total').textContent = total;
+      document.getElementById('user-stat-tepat').textContent = countTepat;
+      document.getElementById('user-stat-telat').textContent = countTelat;
+      document.getElementById('user-total-jam-badge').textContent = `${totJam} jam ${sisaMnt} mnt`;
+
+      if (typeof Chart === 'undefined') return;
+
+      // 1. Grafik Donat Ketepatan Waktu
+      const ctxDonut = document.getElementById('chartUserDonut');
+      if (ctxDonut) {
+        if (userDonutChartInst) userDonutChartInst.destroy();
+        userDonutChartInst = new Chart(ctxDonut, {
+          type: 'doughnut',
+          data: {
+            labels: ['Tepat Waktu', 'Terlambat'],
+            datasets: [{
+              data: [countTepat, countTelat],
+              backgroundColor: ['#10b981', '#f43f5e'],
+              borderWidth: 2,
+              borderColor: '#ffffff'
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '64%',
+            plugins: {
+              legend: {
+                position: 'bottom',
+                labels: { boxWidth: 10, padding: 8, font: { size: 10 } }
+              }
+            }
+          }
+        });
+      }
+
+      // 2. Grafik Batang Durasi Jam (7 Kehadiran Terakhir, urut lama -> baru)
+      const last7 = studentHistoryList.slice(0, 7).reverse();
+      const labels7 = last7.map(r => (r.tanggal || '').slice(5)); // Format MM-DD agar ringkas di layar HP
+      const values7 = last7.map(r => {
+        if (!r.durasi || r.durasi.indexOf('jam') === -1) return 0;
+        const j = r.durasi.match(/(\d+)\s*jam/);
+        const m = r.durasi.match(/(\d+)\s*menit/);
+        const hrs = (j ? parseInt(j[1], 10) : 0) + (m ? parseInt(m[1], 10) / 60 : 0);
+        return Math.round(hrs * 10) / 10;
+      });
+
+      const ctxDurasi = document.getElementById('chartUserDurasi');
+      if (ctxDurasi) {
+        if (userDurasiChartInst) userDurasiChartInst.destroy();
+        userDurasiChartInst = new Chart(ctxDurasi, {
+          type: 'bar',
+          data: {
+            labels: labels7,
+            datasets: [{
+              label: 'Durasi (Jam)',
+              data: values7,
+              backgroundColor: '#148296',
+              borderRadius: 5,
+              maxBarThickness: 22
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => `Durasi: ${ctx.parsed.y} jam`
+                }
+              }
+            },
+            scales: {
+              x: { grid: { display: false }, ticks: { font: { size: 10 } } },
+              y: { beginAtZero: true, ticks: { font: { size: 10 }, callback: (v) => v + 'j' } }
+            }
+          }
+        });
+      }
+    }
+
     function renderRekapPresensiList() {
       const container = document.getElementById('beranda-rekap-list');
       if (!container) return;
+
+      // Perbarui kartu grafik statistik peserta secara otomatis
+      renderUserStatistikCharts();
 
       if (!currentStudent) {
         container.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">Cari NIK / NIP Anda di atas untuk menampilkan riwayat presensi.</div>`;
