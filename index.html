@@ -940,12 +940,14 @@
     </div>
   </div>
 
-  <!-- MODAL LOGIN PIN ADMIN -->
-  <div id="admin-pin-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/70 backdrop-blur-sm">
-    <div class="bg-white rounded-3xl max-w-xs w-full p-6 shadow-2xl border border-slate-100 text-center">
+  <!-- ======================================================================= -->
+  <!-- MODAL ADMIN (MENU UTAMA, HASIL ABSENSI, CRUD SISWA, PENGATURAN)         -->
+  <!-- ======================================================================= -->
+  <div id="admin-pin-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-100">
       <div class="w-12 h-12 rounded-2xl bg-[#0F3562]/10 text-[#0F3562] flex items-center justify-center mx-auto mb-3">
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
         </svg>
       </div>
       <h3 class="font-display text-lg font-bold text-slate-800 text-center">Login Panel Admin</h3>
@@ -2135,99 +2137,6 @@
 
       XLSX.writeFile(wb, fileName);
     }
-
-    // function exportRekapToExcel() {
-    //   const selectedProgram = document.getElementById('admin-filter-program')?.value || '';
-    //   const selectedDate = document.getElementById('admin-filter-date')?.value || '';
-
-    //   const dataToExport = (allRekapRecordsCache || []).filter((r) => {
-    //     if (!selectedProgram) return true;
-    //     return getProgramByRecord(r) === selectedProgram;
-    //   });
-
-    //   if (dataToExport.length === 0) {
-    //     Swal.fire({
-    //       icon: 'warning',
-    //       title: 'Data Kosong',
-    //       text: 'Tidak ada data absensi untuk diexport pada filter saat ini.',
-    //       confirmButtonColor: '#0F3562'
-    //     });
-    //     return;
-    //   }
-
-    //   // Susun baris header dan data
-    //   const wsData = [
-    //     [
-    //       'No', 'Tanggal', 'NIK', 'Nama Peserta', 'Nama Program',
-    //       'Jenis Presensi', 'Jam Masuk', 'Jam Pulang', 'Status',
-    //       'Durasi', 'Lokasi Masuk', 'Link Foto Masuk', 'Link TTD Masuk', 'Link Foto Pulang'
-    //     ]
-    //   ];
-
-    //   dataToExport.forEach((r, index) => {
-    //     const progName = getProgramByRecord(r) || '-';
-    //     wsData.push([
-    //       index + 1,
-    //       r.tanggal || '-',
-    //       String(r.nik || '-'),
-    //       r.nama || '-',
-    //       progName,
-    //       r.jenisPresensi || 'Presensi Harian',
-    //       r.checkIn || '-',
-    //       r.checkOut || '-',
-    //       r.status || '-',
-    //       r.durasi || '-',
-    //       r.lokasiIn || '-',
-    //       r.fotoIn || '-',
-    //       r.ttdIn || '-',
-    //       r.fotoOut || '-'
-    //     ]);
-    //   });
-
-    //   // Buat Workbook & Worksheet .xlsx asli
-    //   const wb = XLSX.utils.book_new();
-    //   const ws = XLSX.utils.aoa_to_sheet(wsData);
-
-    //   // Atur lebar kolom agar rapi saat dibuka di Excel
-    //   ws['!cols'] = [
-    //     { wch: 5 },  // No
-    //     { wch: 13 }, // Tanggal
-    //     { wch: 20 }, // NIK
-    //     { wch: 25 }, // Nama Peserta
-    //     { wch: 25 }, // Nama Program
-    //     { wch: 18 }, // Jenis Presensi
-    //     { wch: 12 }, // Jam Masuk
-    //     { wch: 12 }, // Jam Pulang
-    //     { wch: 14 }, // Status
-    //     { wch: 16 }, // Durasi
-    //     { wch: 28 }, // Lokasi Masuk
-    //     { wch: 30 }, // Link Foto Masuk
-    //     { wch: 30 }, // Link TTD Masuk
-    //     { wch: 30 }  // Link Foto Pulang
-    //   ];
-
-    //   XLSX.utils.book_append_sheet(wb, ws, 'Rekap Absensi');
-
-    //   const safeProgName = selectedProgram
-    //     ? '_' + selectedProgram.replace(/[^a-zA-Z0-9]/g, '_').substring(0, 25)
-    //     : '_Semua_Program';
-    //   const safeDateName = selectedDate ? `_${selectedDate}` : '_Semua_Tanggal';
-    //   const fileName = `Rekap_Absensi${safeProgName}${safeDateName}.xlsx`;
-
-    //   // Langsung unduh file .xlsx asli tanpa peringatan Excel
-    //   XLSX.writeFile(wb, fileName);
-
-    //   if (typeof XLSX === 'undefined') {
-    //     Swal.fire({
-    //       icon: 'error',
-    //       title: 'Library Excel Belum Siap',
-    //       text: 'Gagal memuat modul Excel. Silakan muat ulang (refresh) halaman dan pastikan koneksi internet stabil.',
-    //       confirmButtonColor: '#0F3562'
-    //     });
-    //     return;
-    //   }
-
-    // }
 
     document.getElementById('btn-export-rekap')?.addEventListener('click', exportRekapToExcel);
 
@@ -4359,7 +4268,20 @@
       document.getElementById('prog-search-input')?.addEventListener('input', renderAdminProgressGrid);
       document.getElementById('prog-filter-program')?.addEventListener('change', renderAdminProgressGrid);
       document.getElementById('prog-filter-status')?.addEventListener('change', renderAdminProgressGrid);
-      document.getElementById('btn-refresh-progress')?.addEventListener('click', loadAdminProgressCards);
+      document.getElementById('btn-refresh-progress')?.addEventListener('click', () => {
+        const searchEl = document.getElementById('prog-search-input');
+        const progEl = document.getElementById('prog-filter-program');
+        const statusEl = document.getElementById('prog-filter-status');
+
+        // Kosongkan dan kembalikan semua filter ke default awal
+        if (searchEl) searchEl.value = '';
+        if (progEl) progEl.value = 'ALL';
+        if (statusEl) statusEl.value = 'AKTIF';
+
+        loadAdminProgressCards();
+      });
+
+      // document.getElementById('btn-refresh-progress')?.addEventListener('click', loadAdminProgressCards);
 
       // CRUD Peserta Admin
       document.getElementById('btn-toggle-student-form')?.addEventListener('click', () => {
