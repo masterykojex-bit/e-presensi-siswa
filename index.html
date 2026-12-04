@@ -790,7 +790,7 @@
               <label class="block text-xs font-semibold text-slate-600 mb-1">ID Folder Drive Bukti Absensi</label>
               <div class="flex gap-2">
                 <input type="text" id="set-folder-id" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-mono">
-                <a id="link-open-drive" href="https://drive.google.com/drive/folders/1K8mfLaoK8Uzj1HgWgi-8-TDZ-31Ocztz" target="_blank" rel="noopener noreferrer"
+                <a id="link-open-drive" href="#" target="_blank" rel="noopener noreferrer"
                   class="px-3 py-2.5 rounded-xl bg-[#0F3562] hover:bg-[#0b284b] text-white text-xs font-semibold flex-shrink-0">
                   Buka
                 </a>
@@ -800,9 +800,8 @@
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">ID Folder Drive Foto Profil</label>
               <div class="flex gap-2">
-                <input type="text" id="set-profile-folder-id" value="1IrE5_aeKSGCyIsk4R2kvB7LDU9VyBYTo" readonly
-                  class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-mono bg-slate-50 text-slate-600">
-                <a id="link-open-profile-drive" href="https://google.com" target="_blank" rel="noopener noreferrer"
+                <input type="text" id="set-profile-folder-id" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-mono">
+                <a id="link-open-profile-drive" href="#" target="_blank" rel="noopener noreferrer"
                   class="px-3 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold flex-shrink-0">
                   Buka
                 </a>
@@ -3300,10 +3299,25 @@
       document.getElementById('set-spreadsheet-id').value = s.spreadsheetId || '';
       document.getElementById('set-folder-id').value = s.driveFolderId || '';
 
+      // Isi ID Folder Foto Profil dari backend (atau fallback ke konstanta default)
+      const profilFolderId = (s.driveProfilId || '1IrE5_aeKSGCyIsk4R2kvB7LDU9VyBYTo').trim();
+      const inputProfil = document.getElementById('set-profile-folder-id');
+      if (inputProfil) inputProfil.value = profilFolderId;
+
+      // Perbarui ketiga tautan tombol "Buka" secara dinamis
       const linkSheet = document.getElementById('link-open-spreadsheet');
       const linkDrive = document.getElementById('link-open-drive');
-      if (linkSheet && s.spreadsheetId) linkSheet.href = `https://docs.google.com/spreadsheets/d/${s.spreadsheetId}/edit`;
-      if (linkDrive && s.driveFolderId) linkDrive.href = `https://drive.google.com/drive/folders/${s.driveFolderId}`;
+      const linkProfil = document.getElementById('link-open-profile-drive');
+
+      if (linkSheet && s.spreadsheetId) {
+        linkSheet.href = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(s.spreadsheetId.trim())}/edit`;
+      }
+      if (linkDrive && s.driveFolderId) {
+        linkDrive.href = `https://drive.google.com/drive/folders/${encodeURIComponent(s.driveFolderId.trim())}`;
+      }
+      if (linkProfil && profilFolderId) {
+        linkProfil.href = `https://drive.google.com/drive/folders/${encodeURIComponent(profilFolderId)}`;
+      }
     }
 
     async function loadAdminStudents() {
@@ -4205,6 +4219,7 @@
           maxCheckIn: document.getElementById('set-max-checkin').value.trim(),
           minWorkHours: document.getElementById('set-min-hours').value,
           spreadsheetId: document.getElementById('set-spreadsheet-id').value.trim(),
+          driveProfilId: (document.getElementById('set-profile-folder-id')?.value || '').trim(),
           driveFolderId: document.getElementById('set-folder-id').value.trim()
         };
 
