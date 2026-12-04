@@ -3956,13 +3956,36 @@
 
         const confirmRes = await Swal.fire({
           icon: 'question',
-          title: 'Sinkronisasi ke Supabase?',
-          text: 'Proses ini akan menyalin & memperbarui seluruh data Siswa, Absensi, dan Aktivitas Harian dari Google Sheets ke Supabase.',
+          title: '<span class="text-slate-800 text-lg font-bold">Sinkronisasi ke Supabase?</span>',
+          html: `
+            <p class="text-xs text-slate-500 leading-relaxed mb-3">
+              Sistem akan menyalin dan memperbarui seluruh data dari <b>Google Sheets</b> ke database utama <b>Supabase</b> tanpa duplikasi:
+            </p>
+            <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3 text-left text-xs text-slate-600 space-y-1.5">
+              <div class="flex items-center gap-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>
+                <span>Master Data Peserta (<b>Siswa</b>)</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                <span>Log Kehadiran Check-In & Check-Out (<b>Absensi</b>)</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-purple-500"></span>
+                <span>Laporan Kegiatan Harian (<b>Aktivitas</b>)</span>
+              </div>
+            </div>
+          `,
           showCancelButton: true,
           confirmButtonColor: '#4f46e5',
           cancelButtonColor: '#64748b',
           confirmButtonText: 'Ya, Sinkronkan Sekarang',
-          cancelButtonText: 'Batal'
+          cancelButtonText: 'Batal',
+          customClass: {
+            popup: 'rounded-3xl p-5',
+            confirmButton: 'rounded-xl text-xs font-semibold px-4 py-2.5',
+            cancelButton: 'rounded-xl text-xs font-semibold px-4 py-2.5'
+          }
         });
 
         if (!confirmRes.isConfirmed) return;
@@ -3970,23 +3993,80 @@
         btn.disabled = true;
         btn.innerHTML = '<span>Menyinkronkan ...</span>';
 
+        // Tampilkan modal loading elegan selama proses berlangsung
+        Swal.fire({
+          title: '<span class="text-slate-800 text-base font-bold">Menyinkronkan Database...</span>',
+          html: '<p class="text-xs text-slate-500">Mohon tunggu, sedang memproses data dari Google Sheets ke Supabase.</p>',
+          allowOutsideClick: false,
+          allowEscapeKey: false,
+          showConfirmButton: false,
+          customClass: { popup: 'rounded-3xl p-5' },
+          didOpen: () => {
+            Swal.showLoading();
+          }
+        });
+
         try {
           const res = await callBackend('syncAllToSupabase', { pin: adminSessionPin });
           if (res && res.success) {
-            // Kosongkan cache lokal agar grafik dan rekap langsung memuat data terbaru
+            // Kosongkan cache lokal agar tabel & grafik admin langsung memuat data terbaru
             allRekapRecordsCache = [];
             window.allStudentsCache = [];
+
+            const c = res.counts || { siswa: 0, absensi: 0, aktivitas: 0, total: 0, duration: '-' };
+
             Swal.fire({
               icon: 'success',
-              title: 'Sinkronisasi Berhasil',
-              text: res.message,
-              confirmButtonColor: '#0F3562'
+              title: '<span class="text-slate-800 text-lg font-bold">Sinkronisasi Berhasil!</span>',
+              html: `
+                <p class="text-xs text-slate-500 mb-3">
+                  Sebanyak <b class="text-slate-800">${c.total} baris data</b> berhasil diperbarui ke Supabase dalam <b>${c.duration} detik</b>.
+                </p>
+                <div class="grid grid-cols-3 gap-2 text-center">
+                  <div class="p-2.5 rounded-xl bg-sky-50 border border-sky-100">
+                    <p class="text-[10px] font-medium text-slate-500">Data Siswa</p>
+                    <p class="text-base font-bold text-[#0F3562] mt-0.5">${c.siswa}</p>
+                  </div>
+                  <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-100">
+                    <p class="text-[10px] font-medium text-slate-500">Presensi</p>
+                    <p class="text-base font-bold text-emerald-600 mt-0.5">${c.absensi}</p>
+                  </div>
+                  <div class="p-2.5 rounded-xl bg-purple-50 border border-purple-100">
+                    <p class="text-[10px] font-medium text-slate-500">Aktivitas</p>
+                    <p class="text-base font-bold text-purple-600 mt-0.5">${c.aktivitas}</p>
+                  </div>
+                </div>
+              `,
+              confirmButtonText: 'Selesai',
+              confirmButtonColor: '#0F3562',
+              customClass: {
+                popup: 'rounded-3xl p-5',
+                confirmButton: 'rounded-xl text-xs font-semibold px-5 py-2.5'
+              }
             });
           } else {
-            showToast('error', (res && res.message) || 'Gagal melakukan sinkronisasi.');
+            Swal.fire({
+              icon: 'error',
+              title: '<span class="text-slate-800 text-base font-bold">Sinkronisasi Gagal</span>',
+              text: (res && res.message) || 'Terjadi kesalahan saat menyinkronkan data.',
+              confirmButtonColor: '#0F3562',
+              customClass: {
+                popup: 'rounded-3xl p-5',
+                confirmButton: 'rounded-xl text-xs font-semibold px-5 py-2.5'
+              }
+            });
           }
         } catch (err) {
-          showToast('error', 'Error koneksi: ' + err.message);
+          Swal.fire({
+            icon: 'error',
+            title: '<span class="text-slate-800 text-base font-bold">Koneksi Terputus</span>',
+            text: err.message,
+            confirmButtonColor: '#0F3562',
+            customClass: {
+              popup: 'rounded-3xl p-5',
+              confirmButton: 'rounded-xl text-xs font-semibold px-5 py-2.5'
+            }
+          });
         } finally {
           btn.disabled = false;
           btn.innerHTML = origHtml;
@@ -4248,9 +4328,12 @@
       });
       document.getElementById('btn-filter-all-date')?.addEventListener('click', () => {
         const dEl = document.getElementById('admin-filter-date');
+        const pEl = document.getElementById('admin-filter-program');
         if (dEl) dEl.value = '';
+        if (pEl) pEl.value = '';
         loadAdminRekap('ALL');
       });
+
       document.getElementById('admin-filter-program')?.addEventListener('change', renderAdminRekapTable);
 
       // Filter & Export Aktivitas Admin
