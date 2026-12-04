@@ -3775,9 +3775,10 @@
       let chartHarianInst = null;
       let chartProgramInst = null;
 
+      let statNikToProgramMap = {};
+
       async function loadAdminStatistik(forceReload = false) {
         try {
-          // Jalankan pengambilan data presensi & daftar siswa secara bersamaan jika cache belum siap
           const promises = [];
 
           if (forceReload || !allRekapRecordsCache || allRekapRecordsCache.length === 0) {
@@ -3788,16 +3789,11 @@
             );
           }
 
-          // Pastikan daftar master siswa termuat agar getProgramByRecord(r) bisa menemukan nama programnya
-          if (forceReload || typeof allStudentsCache === 'undefined' || !allStudentsCache || allStudentsCache.length === 0) {
+          if (forceReload || !window.allStudentsCache || window.allStudentsCache.length === 0) {
             promises.push(
               callBackend('getAllStudents', { pin: adminSessionPin }).then(res => {
                 if (res && res.success && res.students) {
                   window.allStudentsCache = res.students;
-                  // Perbarui peta NIK -> Program jika aplikasi Anda memakai objek map
-                  if (typeof studentProgramMap !== 'undefined') {
-                    res.students.forEach(s => { studentProgramMap[s.nik] = s.program; });
-                  }
                 }
               })
             );
@@ -3811,23 +3807,23 @@
           return;
         }
 
-        // Isi dropdown filter program dari gabungan data siswa & rekap
+        // Bangun peta NIK -> Program secara langsung & bersih (hapus tanda petik ' atau spasi)
+        statNikToProgramMap = {};
+        const progSet = new Set();
+
+        (window.allStudentsCache || []).forEach(s => {
+          const cleanNik = String(s.nik || s.nik_nip || '').replace(/^'/, '').trim();
+          const prog = String(s.program || '').trim();
+          if (cleanNik && prog && prog !== '-') {
+            statNikToProgramMap[cleanNik] = prog;
+            progSet.add(prog);
+          }
+        });
+
+        // Isi dropdown filter program
         const selectProg = document.getElementById('stat-filter-program');
         if (selectProg) {
           const currentVal = selectProg.value;
-          const progSet = new Set();
-
-          // Ambil dari master siswa terlebih dahulu agar semua program pasti muncul
-          (window.allStudentsCache || []).forEach(s => {
-            if (s.program && s.program !== '-') progSet.add(s.program.trim());
-          });
-
-          // Tambahkan juga dari hasil pencocokan rekap
-          (allRekapRecordsCache || []).forEach(r => {
-            const p = getProgramByRecord(r);
-            if (p && p !== '-') progSet.add(p.trim());
-          });
-
           selectProg.innerHTML = '<option value="">Semua Program Pelatihan</option>' +
             Array.from(progSet).sort().map(p => `<option value="${p}">${p}</option>`).join('');
           selectProg.value = currentVal;
@@ -3842,10 +3838,21 @@
           return;
         }
 
+        // Helper lokal yang pasti akurat mencocokkan NIK absensi ke Program
+        const getProgClean = (r) => {
+          const cleanNik = String(r.nik || r.nik_nip || '').replace(/^'/, '').trim();
+          if (statNikToProgramMap[cleanNik]) return statNikToProgramMap[cleanNik];
+          if (typeof getProgramByRecord === 'function') {
+            const p = getProgramByRecord(r);
+            if (p && p !== '-') return p.trim();
+          }
+          return 'Lainnya';
+        };
+
         const selectedProg = document.getElementById('stat-filter-program')?.value || '';
         const allData = allRekapRecordsCache || [];
         const filtered = selectedProg
-          ? allData.filter(r => getProgramByRecord(r) === selectedProg)
+          ? allData.filter(r => getProgClean(r) === selectedProg)
           : allData;
 
         // 1. Hitung KPI & Agregasi Data
@@ -3867,9 +3874,8 @@
           }
         });
 
-        // Agregasi per program selalu dari semua data agar perbandingan antar program terlihat
         allData.forEach(r => {
-          const prog = getProgramByRecord(r) || 'Lainnya';
+          const prog = getProgClean(r);
           perProgram[prog] = (perProgram[prog] || 0) + 1;
         });
 
