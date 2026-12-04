@@ -462,16 +462,6 @@
           <p class="text-xs text-slate-500 mt-1 leading-relaxed">Tambah peserta baru, ubah data NIK/program/foto, atau nonaktifkan peserta.</p>
         </button>
 
-        <button id="btn-menu-settings" type="button" class="p-4 rounded-2xl border border-slate-200 hover:border-amber-500 hover:bg-amber-50/40 text-left transition-all group cursor-pointer">
-          <div class="w-11 h-11 rounded-2xl bg-amber-500/10 text-amber-600 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path>
-            </svg>
-          </div>
-          <h4 class="font-display font-bold text-slate-800 text-sm">Pengaturan Sistem</h4>
-          <p class="text-xs text-slate-500 mt-1 leading-relaxed">Atur jam masuk/pulang, batas check-in, ID Spreadsheet, & Folder Drive.</p>
-        </button>
-
         <button id="btn-menu-statistik" type="button" class="p-4 rounded-2xl border border-slate-200 hover:border-rose-500 hover:bg-rose-50/40 text-left transition-all group cursor-pointer">
           <div class="w-11 h-11 rounded-2xl bg-rose-500/10 text-rose-600 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -481,6 +471,16 @@
           </div>
           <h4 class="font-display font-bold text-slate-800 text-sm">Grafik & Statistik</h4>
           <p class="text-xs text-slate-500 mt-1 leading-relaxed">Visualisasi tren kehadiran harian, ketepatan waktu & perbandingan per program.</p>
+        </button>
+
+        <button id="btn-menu-settings" type="button" class="p-4 rounded-2xl border border-slate-200 hover:border-amber-500 hover:bg-amber-50/40 text-left transition-all group cursor-pointer">
+          <div class="w-11 h-11 rounded-2xl bg-amber-500/10 text-amber-600 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path>
+            </svg>
+          </div>
+          <h4 class="font-display font-bold text-slate-800 text-sm">Pengaturan Sistem</h4>
+          <p class="text-xs text-slate-500 mt-1 leading-relaxed">Atur jam masuk/pulang, batas check-in, ID Spreadsheet, & Folder Drive.</p>
         </button>
       </div>
 
@@ -734,7 +734,7 @@
         </div>
       </div>
 
-      <!-- SUB-VIEW D: PENGATURAN SISTEM -->
+      <!-- SUB-VIEW E: PENGATURAN SISTEM -->
       <div id="admin-settings-view" class="hidden mt-4">
         <form id="form-admin-settings" class="space-y-4">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -801,6 +801,34 @@
             </button>
           </div>
         </form>
+
+        <!-- Panel Utilitas Database & Folder Drive -->
+        <div class="pt-4 mt-4 border-t border-slate-200 space-y-3">
+          <h5 class="text-xs font-bold text-slate-700 uppercase tracking-wider">Utilitas & Integrasi Cloud</h5>
+          
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <!-- Tombol Buka Folder Foto Profil Drive -->
+            <a id="btn-open-profile-folder" href="https://google.com" target="_blank" rel="noopener noreferrer"
+               class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-[#0F3562] text-xs font-semibold transition-colors">
+              <svg class="w-4 h-4 text-sky-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"></path>
+              </svg>
+              Buka Folder Foto Profil
+            </a>
+
+            <!-- Tombol Sinkronisasi Sheets ke Supabase -->
+            <button id="btn-sync-supabase" type="button"
+               class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition-colors cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+              </svg>
+              Sinkron Data ke Supabase
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-400">
+            Gunakan tombol sinkronisasi untuk menyalin pembaruan data Siswa, Absensi, & Aktivitas dari Google Sheets ke Supabase selama masa transisi.
+          </p>
+        </div>
       </div>
 
       <!-- SUB-VIEW F: GRAFIK & STATISTIK -->
@@ -3731,6 +3759,58 @@
         } finally {
           btn.disabled = false;
           btn.textContent = 'Masuk';
+        }
+      });
+
+      // Update tautan Folder Profil dinamis jika dikirim dari backend
+      function updateProfileFolderLink(folderId) {
+        const btnFolder = document.getElementById('btn-open-profile-folder');
+        if (btnFolder && folderId) {
+          btnFolder.href = `https://google.com{folderId.trim()}`;
+        }
+      }
+
+      // Event klik tombol Sinkron Data ke Supabase
+      document.getElementById('btn-sync-supabase')?.addEventListener('click', async () => {
+        const btn = document.getElementById('btn-sync-supabase');
+        const origHtml = btn.innerHTML;
+
+        const confirmRes = await Swal.fire({
+          icon: 'question',
+          title: 'Sinkronisasi ke Supabase?',
+          text: 'Proses ini akan menyalin & memperbarui seluruh data Siswa, Absensi, dan Aktivitas Harian dari Google Sheets ke Supabase.',
+          showCancelButton: true,
+          confirmButtonColor: '#4f46e5',
+          cancelButtonColor: '#64748b',
+          confirmButtonText: 'Ya, Sinkronkan Sekarang',
+          cancelButtonText: 'Batal'
+        });
+
+        if (!confirmRes.isConfirmed) return;
+
+        btn.disabled = true;
+        btn.innerHTML = '<span>Menyinkronkan ...</span>';
+
+        try {
+          const res = await callBackend('syncAllToSupabase', { pin: adminSessionPin });
+          if (res && res.success) {
+            // Kosongkan cache lokal agar grafik dan rekap langsung memuat data terbaru
+            allRekapRecordsCache = [];
+            window.allStudentsCache = [];
+            Swal.fire({
+              icon: 'success',
+              title: 'Sinkronisasi Berhasil',
+              text: res.message,
+              confirmButtonColor: '#0F3562'
+            });
+          } else {
+            showToast('error', (res && res.message) || 'Gagal melakukan sinkronisasi.');
+          }
+        } catch (err) {
+          showToast('error', 'Error koneksi: ' + err.message);
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = origHtml;
         }
       });
 
