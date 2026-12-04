@@ -601,6 +601,7 @@
                 <th class="p-3 font-semibold">Peserta</th>
                 <th class="p-3 font-semibold">Program</th>
                 <th class="p-3 font-semibold">Judul & Detail Aktivitas</th>
+                <th class="p-3 font-semibold text-center whitespace-nowrap">Aksi</th>
               </tr>
             </thead>
             <tbody id="admin-aktivitas-tbody" class="divide-y divide-slate-100 bg-white"></tbody>
@@ -1509,29 +1510,75 @@
 
     window.handleToggleStudentStatus = async function(nik, nama, currentlyActive) {
       const targetStatus = currentlyActive ? 'Nonaktif' : 'Aktif';
-      const confirmRes = await Swal.fire({
-        title: currentlyActive ? 'Nonaktifkan Peserta?' : 'Aktifkan Peserta?',
-        text: `Ubah status ${nama} (${nik}) menjadi ${targetStatus}?`,
-        icon: 'question',
-        showCancelButton: true,
-        confirmButtonColor: currentlyActive ? '#e11d48' : '#059669',
-        cancelButtonColor: '#64748b',
-        confirmButtonText: 'Ya, Lanjutkan',
-        cancelButtonText: 'Batal'
-      });
-
-      if (!confirmRes.isConfirmed) return;
+      const actionColor = currentlyActive ? '#e11d48' : '#059669';
 
       const s = (allStudentsCache || []).find((item) => String(item.nik).trim() === String(nik).trim()) || {
         nik: nik,
         nama: nama,
         jk: 'L',
-        program: '',
+        program: '-',
         email: '',
         alamat: '',
         hp: '',
         fotoProfil: ''
       };
+
+      const confirmRes = await Swal.fire({
+        icon: currentlyActive ? 'warning' : 'question',
+        title: `<span class="text-slate-800 text-lg font-bold">${currentlyActive ? 'Nonaktifkan Peserta?' : 'Aktifkan Kembali Peserta?'}</span>`,
+        html: `
+          <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 text-left space-y-2 mb-3">
+            <div>
+              <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Nama Peserta</p>
+              <p class="text-xs sm:text-sm font-bold text-slate-800 mt-0.5">${s.nama}</p>
+            </div>
+            <div class="grid grid-cols-2 gap-2 pt-1 border-t border-slate-200/70">
+              <div>
+                <p class="text-[10px] text-slate-400">NIK / NIP</p>
+                <p class="text-xs font-mono font-semibold text-slate-700">${s.nik}</p>
+              </div>
+              <div>
+                <p class="text-[10px] text-slate-400">Perubahan Status</p>
+                <div class="flex items-center gap-1.5 mt-0.5 text-[11px] font-bold">
+                  <span class="${currentlyActive ? 'text-emerald-600' : 'text-rose-500'}">${currentlyActive ? 'Aktif' : 'Nonaktif'}</span>
+                  <span class="text-slate-400">→</span>
+                  <span class="${currentlyActive ? 'text-rose-600' : 'text-emerald-600'}">${targetStatus}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 leading-relaxed">
+            ${currentlyActive
+              ? 'Peserta yang berstatus <b>Nonaktif</b> tidak dapat melakukan pencarian NIK maupun absensi harian.'
+              : 'Peserta yang diaktifkan kembali dapat langsung melakukan pencarian NIK dan absensi.'}
+          </p>
+        `,
+        showCancelButton: true,
+        confirmButtonColor: actionColor,
+        cancelButtonColor: '#64748b',
+        confirmButtonText: `Ya, Ubah ke ${targetStatus}`,
+        cancelButtonText: 'Batal',
+        customClass: {
+          popup: 'rounded-3xl p-5',
+          confirmButton: 'rounded-xl text-xs font-semibold px-4 py-2.5',
+          cancelButton: 'rounded-xl text-xs font-semibold px-4 py-2.5'
+        }
+      });
+
+      if (!confirmRes.isConfirmed) return;
+
+      // Modal loading modern selama proses update ke Supabase
+      Swal.fire({
+        title: '<span class="text-slate-800 text-base font-bold">Memperbarui Status...</span>',
+        html: `<p class="text-xs text-slate-500">Sedang mengubah status <b>${s.nama}</b> menjadi <b>${targetStatus}</b>.</p>`,
+        allowOutsideClick: false,
+        allowEscapeKey: false,
+        showConfirmButton: false,
+        customClass: { popup: 'rounded-3xl p-5' },
+        didOpen: () => {
+          Swal.showLoading();
+        }
+      });
 
       try {
         const res = await callBackend('saveStudent', {
@@ -1551,13 +1598,48 @@
         });
 
         if (res && res.success) {
-          showToast('success', `Status peserta menjadi ${targetStatus}.`);
           await loadAdminStudents();
+          Swal.fire({
+            icon: 'success',
+            title: '<span class="text-slate-800 text-lg font-bold">Status Diperbarui!</span>',
+            html: `
+              <p class="text-xs text-slate-500 leading-relaxed">
+                Status kepesertaan <b class="text-slate-800">${s.nama}</b> kini resmi menjadi
+                <span class="inline-block px-2 py-0.5 rounded-lg text-[11px] font-bold ${currentlyActive ? 'bg-rose-50 text-rose-600 border border-rose-200' : 'bg-emerald-50 text-emerald-600 border border-emerald-200'}">
+                  ${targetStatus}
+                </span>.
+              </p>
+            `,
+            confirmButtonText: 'Selesai',
+            confirmButtonColor: '#0F3562',
+            customClass: {
+              popup: 'rounded-3xl p-5',
+              confirmButton: 'rounded-xl text-xs font-semibold px-5 py-2.5'
+            }
+          });
         } else {
-          showToast('error', (res && res.message) || 'Gagal mengubah status peserta.');
+          Swal.fire({
+            icon: 'error',
+            title: '<span class="text-slate-800 text-base font-bold">Gagal Mengubah Status</span>',
+            text: (res && res.message) || 'Terjadi kendala saat memperbarui status peserta.',
+            confirmButtonColor: '#0F3562',
+            customClass: {
+              popup: 'rounded-3xl p-5',
+              confirmButton: 'rounded-xl text-xs font-semibold px-5 py-2.5'
+            }
+          });
         }
       } catch (err) {
-        showToast('error', 'Terjadi kesalahan: ' + err.message);
+        Swal.fire({
+          icon: 'error',
+          title: '<span class="text-slate-800 text-base font-bold">Terjadi Kesalahan</span>',
+          text: err.message,
+          confirmButtonColor: '#0F3562',
+          customClass: {
+            popup: 'rounded-3xl p-5',
+            confirmButton: 'rounded-xl text-xs font-semibold px-5 py-2.5'
+          }
+        });
       }
     };
 
@@ -1967,6 +2049,7 @@
       const editId = (editIdEl ? editIdEl.value : '').trim();
       const judul = (judulEl ? judulEl.value : '').trim();
       const detail = (detailEl ? detailEl.value : '').trim();
+      const targetTgl = aktivitasTargetDate || getTodayDateString();
 
       if (!judul || !detail) {
         showToast('warning', 'Judul dan Detail Aktivitas Harian wajib diisi.');
@@ -1978,6 +2061,19 @@
         btnSubmit.disabled = true;
         btnSubmit.textContent = editId ? 'Memperbarui...' : 'Menyimpan...';
       }
+
+      // Tampilkan modal loading modern
+      Swal.fire({
+        title: `<span class="text-slate-800 text-base font-bold">${editId ? 'Memperbarui Aktivitas...' : 'Menyimpan Aktivitas...'}</span>`,
+        html: '<p class="text-xs text-slate-500">Mohon tunggu, sedang menyimpan laporan kegiatan Anda.</p>',
+        allowOutsideClick: false,
+        allowEscapeKey: false,
+        showConfirmButton: false,
+        customClass: { popup: 'rounded-3xl p-5' },
+        didOpen: () => {
+          Swal.showLoading();
+        }
+      });
 
       try {
         const res = editId
@@ -1991,24 +2087,169 @@
               nik: currentStudent.nik,
               judul: judul,
               detail: detail,
-              tanggal: aktivitasTargetDate || getTodayDateString()
+              tanggal: targetTgl
             });
 
         if (res && res.success) {
           studentActivitiesList = res.activities || [];
           updateBerandaAktivitasBadge();
-          showToast('success', res.message || 'Aktivitas harian berhasil disimpan!');
+          if (typeof renderStudentActivitiesList === 'function') {
+            renderStudentActivitiesList();
+          }
+
+          await Swal.fire({
+            icon: 'success',
+            title: `<span class="text-slate-800 text-lg font-bold">${editId ? 'Aktivitas Diperbarui!' : 'Aktivitas Tersimpan!'}</span>`,
+            html: `
+              <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 text-left space-y-1.5 mb-2">
+                <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Judul Kegiatan</p>
+                <p class="text-xs sm:text-sm font-bold text-slate-800">${judul}</p>
+                <p class="text-[11px] text-slate-500 pt-1 border-t border-slate-200/70">
+                  Tanggal Laporan: <b class="text-slate-700">${formatTanggalIndo(targetTgl)}</b>
+                </p>
+              </div>
+              <p class="text-xs text-slate-500">Laporan kegiatan harian Anda telah tercatat di sistem.</p>
+            `,
+            confirmButtonText: 'Selesai',
+            confirmButtonColor: '#0F3562',
+            customClass: {
+              popup: 'rounded-3xl p-5',
+              confirmButton: 'rounded-xl text-xs font-semibold px-5 py-2.5'
+            }
+          });
+
           window.backFromAktivitasView();
         } else {
-          showToast('error', (res && res.message) || 'Gagal menyimpan aktivitas harian.');
+          Swal.fire({
+            icon: 'error',
+            title: '<span class="text-slate-800 text-base font-bold">Gagal Menyimpan</span>',
+            text: (res && res.message) || 'Gagal menyimpan aktivitas harian.',
+            confirmButtonColor: '#0F3562',
+            customClass: {
+              popup: 'rounded-3xl p-5',
+              confirmButton: 'rounded-xl text-xs font-semibold px-5 py-2.5'
+            }
+          });
         }
       } catch (err) {
-        showToast('error', 'Terjadi kesalahan: ' + err.message);
+        Swal.fire({
+          icon: 'error',
+          title: '<span class="text-slate-800 text-base font-bold">Terjadi Kesalahan</span>',
+          text: err.message,
+          confirmButtonColor: '#0F3562',
+          customClass: {
+            popup: 'rounded-3xl p-5',
+            confirmButton: 'rounded-xl text-xs font-semibold px-5 py-2.5'
+          }
+        });
       } finally {
         if (btnSubmit) {
           btnSubmit.disabled = false;
           btnSubmit.textContent = origText;
         }
+      }
+    };
+
+    window.deleteAktivitasHarian = async function(idAktivitas) {
+      if (!currentStudent || !currentStudent.nik) {
+        showToast('warning', 'Silakan cari NIK / NIP Anda terlebih dahulu.');
+        return;
+      }
+
+      const targetItem = (studentActivitiesList || []).find(
+        (a) => String(a.idAktivitas).trim() === String(idAktivitas).trim()
+      );
+      const judulText = targetItem ? targetItem.judul : 'Aktivitas ini';
+      const tglText = targetItem && targetItem.tanggal ? formatTanggalIndo(targetItem.tanggal) : '-';
+
+      const confirmRes = await Swal.fire({
+        icon: 'warning',
+        title: '<span class="text-slate-800 text-lg font-bold">Hapus Aktivitas Harian?</span>',
+        html: `
+          <div class="bg-rose-50/70 border border-rose-200/80 rounded-2xl p-3.5 text-left space-y-1.5 mb-3">
+            <p class="text-[10px] font-semibold uppercase tracking-wider text-rose-500">Kegiatan yang Akan Dihapus</p>
+            <p class="text-xs sm:text-sm font-bold text-slate-800">${judulText}</p>
+            <p class="text-[11px] text-slate-500 pt-1 border-t border-rose-200/60">
+              Tanggal: <b class="text-slate-700">${tglText}</b>
+            </p>
+          </div>
+          <p class="text-xs text-slate-500 leading-relaxed">
+            Data yang sudah dihapus tidak dapat dikembalikan lagi. Lanjutkan?
+          </p>
+        `,
+        showCancelButton: true,
+        confirmButtonColor: '#e11d48',
+        cancelButtonColor: '#64748b',
+        confirmButtonText: 'Ya, Hapus',
+        cancelButtonText: 'Batal',
+        customClass: {
+          popup: 'rounded-3xl p-5',
+          confirmButton: 'rounded-xl text-xs font-semibold px-4 py-2.5',
+          cancelButton: 'rounded-xl text-xs font-semibold px-4 py-2.5'
+        }
+      });
+
+      if (!confirmRes.isConfirmed) return;
+
+      Swal.fire({
+        title: '<span class="text-slate-800 text-base font-bold">Menghapus Aktivitas...</span>',
+        html: '<p class="text-xs text-slate-500">Mohon tunggu, sedang menghapus laporan kegiatan dari database.</p>',
+        allowOutsideClick: false,
+        allowEscapeKey: false,
+        showConfirmButton: false,
+        customClass: { popup: 'rounded-3xl p-5' },
+        didOpen: () => {
+          Swal.showLoading();
+        }
+      });
+
+      try {
+        const res = await callBackend('deleteDailyActivity', {
+          nik: currentStudent.nik,
+          idAktivitas: idAktivitas
+        });
+
+        if (res && res.success) {
+          studentActivitiesList = res.activities || [];
+          updateBerandaAktivitasBadge();
+          if (typeof renderStudentActivitiesList === 'function') {
+            renderStudentActivitiesList();
+          }
+
+          Swal.fire({
+            icon: 'success',
+            title: '<span class="text-slate-800 text-lg font-bold">Aktivitas Dihapus!</span>',
+            html: `<p class="text-xs text-slate-500">Laporan kegiatan <b class="text-slate-800">${judulText}</b> telah berhasil dihapus.</p>`,
+            confirmButtonText: 'Tutup',
+            confirmButtonColor: '#0F3562',
+            customClass: {
+              popup: 'rounded-3xl p-5',
+              confirmButton: 'rounded-xl text-xs font-semibold px-5 py-2.5'
+            }
+          });
+        } else {
+          Swal.fire({
+            icon: 'error',
+            title: '<span class="text-slate-800 text-base font-bold">Gagal Menghapus</span>',
+            text: (res && res.message) || 'Tidak dapat menghapus aktivitas harian.',
+            confirmButtonColor: '#0F3562',
+            customClass: {
+              popup: 'rounded-3xl p-5',
+              confirmButton: 'rounded-xl text-xs font-semibold px-5 py-2.5'
+            }
+          });
+        }
+      } catch (err) {
+        Swal.fire({
+          icon: 'error',
+          title: '<span class="text-slate-800 text-base font-bold">Terjadi Kesalahan</span>',
+          text: err.message,
+          confirmButtonColor: '#0F3562',
+          customClass: {
+            popup: 'rounded-3xl p-5',
+            confirmButton: 'rounded-xl text-xs font-semibold px-5 py-2.5'
+          }
+        });
       }
     };
 
@@ -3580,7 +3821,7 @@
       if (!tbody) return;
 
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="4" class="p-6 text-center text-slate-400">Belum ada laporan aktivitas harian.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-slate-400">Belum ada laporan aktivitas harian.</td></tr>`;
         return;
       }
 
@@ -3599,9 +3840,221 @@
             <p class="font-bold text-[#0F3562]">${a.judul}</p>
             <p class="text-slate-600 mt-0.5 leading-relaxed">${a.detail}</p>
           </td>
+          <td class="p-3 whitespace-nowrap text-center">
+            <div class="inline-flex items-center gap-1.5">
+              <button type="button" onclick="window.handleEditActivityAdmin('${a.idAktivitas}')"
+                class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-700 text-[11px] font-semibold transition-colors cursor-pointer">
+                Edit
+              </button>
+              <button type="button" onclick="window.handleDeleteActivityAdmin('${a.idAktivitas}')"
+                class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-600 text-[11px] font-semibold transition-colors cursor-pointer">
+                Hapus
+              </button>
+            </div>
+          </td>
         </tr>
       `).join('');
     }
+
+    // ==========================================
+    // ADMIN: EDIT LAPORAN AKTIVITAS PESERTA
+    // ==========================================
+    window.handleEditActivityAdmin = async function(idAktivitas) {
+      const item = (allAdminActivitiesCache || []).find(
+        (x) => String(x.idAktivitas).trim() === String(idAktivitas).trim()
+      );
+      if (!item) {
+        showToast('error', 'Data aktivitas tidak ditemukan.');
+        return;
+      }
+
+      const escHtml = (str) => String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+
+      const { value: formValues } = await Swal.fire({
+        title: '<span class="text-slate-800 text-lg font-bold">Edit Aktivitas Peserta</span>',
+        html: `
+          <div class="text-left space-y-3 mt-1">
+            <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-2.5 text-xs">
+              <p class="font-bold text-slate-800">${escHtml(item.nama)}</p>
+              <p class="text-[11px] text-slate-500">${formatTanggalIndo(item.tanggal)} • ${escHtml(item.waktu || '-')}</p>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Judul Aktivitas</label>
+              <input id="swal-act-judul" type="text" value="${escHtml(item.judul)}"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:border-[#0F3562] outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Detail Kegiatan (Maks 500 Karakter)</label>
+              <textarea id="swal-act-detail" rows="4" maxlength="500"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:border-[#0F3562] outline-none leading-relaxed">${escHtml(item.detail)}</textarea>
+            </div>
+          </div>
+        `,
+        showCancelButton: true,
+        confirmButtonColor: '#0F3562',
+        cancelButtonColor: '#64748b',
+        confirmButtonText: 'Simpan Perubahan',
+        cancelButtonText: 'Batal',
+        customClass: {
+          popup: 'rounded-3xl p-5',
+          confirmButton: 'rounded-xl text-xs font-semibold px-4 py-2.5',
+          cancelButton: 'rounded-xl text-xs font-semibold px-4 py-2.5'
+        },
+        preConfirm: () => {
+          const j = (document.getElementById('swal-act-judul')?.value || '').trim();
+          const d = (document.getElementById('swal-act-detail')?.value || '').trim();
+          if (!j || !d) {
+            Swal.showValidationMessage('Judul dan Detail Aktivitas wajib diisi!');
+            return false;
+          }
+          return { judul: j, detail: d };
+        }
+      });
+
+      if (!formValues) return;
+
+      Swal.fire({
+        title: '<span class="text-slate-800 text-base font-bold">Memperbarui Aktivitas...</span>',
+        html: '<p class="text-xs text-slate-500">Menyimpan perubahan laporan kegiatan ke Supabase.</p>',
+        allowOutsideClick: false,
+        allowEscapeKey: false,
+        showConfirmButton: false,
+        customClass: { popup: 'rounded-3xl p-5' },
+        didOpen: () => Swal.showLoading()
+      });
+
+      try {
+        const res = await callBackend('updateDailyActivityAdmin', {
+          pin: adminSessionPin,
+          idAktivitas: idAktivitas,
+          judul: formValues.judul,
+          detail: formValues.detail
+        });
+
+        if (res && res.success) {
+          const dFilter = document.getElementById('admin-act-filter-date')?.value || 'ALL';
+          await loadAdminActivities(dFilter || 'ALL');
+          Swal.fire({
+            icon: 'success',
+            title: '<span class="text-slate-800 text-lg font-bold">Berhasil Diperbarui!</span>',
+            text: res.message,
+            confirmButtonColor: '#0F3562',
+            customClass: {
+              popup: 'rounded-3xl p-5',
+              confirmButton: 'rounded-xl text-xs font-semibold px-5 py-2.5'
+            }
+          });
+        } else {
+          Swal.fire({
+            icon: 'error',
+            title: '<span class="text-slate-800 text-base font-bold">Gagal Memperbarui</span>',
+            text: (res && res.message) || 'Terjadi kesalahan.',
+            confirmButtonColor: '#0F3562',
+            customClass: { popup: 'rounded-3xl p-5' }
+          });
+        }
+      } catch (err) {
+        Swal.fire({
+          icon: 'error',
+          title: '<span class="text-slate-800 text-base font-bold">Error Koneksi</span>',
+          text: err.message,
+          confirmButtonColor: '#0F3562',
+          customClass: { popup: 'rounded-3xl p-5' }
+        });
+      }
+    };
+
+    // ==========================================
+    // ADMIN: HAPUS LAPORAN AKTIVITAS PESERTA
+    // ==========================================
+        // ==========================================
+    // ADMIN: HAPUS LAPORAN AKTIVITAS PESERTA
+    // ==========================================
+    window.handleDeleteActivityAdmin = async function(idAktivitas) {
+      const item = (allAdminActivitiesCache || []).find(
+        (x) => String(x.idAktivitas).trim() === String(idAktivitas).trim()
+      );
+      const namaText = item ? item.nama : 'Peserta';
+      const judulText = item ? item.judul : 'Aktivitas ini';
+
+      const confirmRes = await Swal.fire({
+        icon: 'warning',
+        title: '<span class="text-slate-800 text-lg font-bold">Hapus Aktivitas Peserta?</span>',
+        html: `
+          <div class="bg-rose-50/70 border border-rose-200/80 rounded-2xl p-3.5 text-left space-y-1.5 mb-3">
+            <p class="text-[10px] font-semibold uppercase tracking-wider text-rose-500">Peserta: ${namaText}</p>
+            <p class="text-xs sm:text-sm font-bold text-slate-800">${judulText}</p>
+          </div>
+          <p class="text-xs text-slate-500 leading-relaxed">
+            Laporan aktivitas ini akan dihapus permanen dari database. Lanjutkan?
+          </p>
+        `,
+        showCancelButton: true,
+        confirmButtonColor: '#e11d48',
+        cancelButtonColor: '#64748b',
+        confirmButtonText: 'Ya, Hapus Permanen',
+        cancelButtonText: 'Batal',
+        customClass: {
+          popup: 'rounded-3xl p-5',
+          confirmButton: 'rounded-xl text-xs font-semibold px-4 py-2.5',
+          cancelButton: 'rounded-xl text-xs font-semibold px-4 py-2.5'
+        }
+      });
+
+      if (!confirmRes.isConfirmed) return;
+
+      Swal.fire({
+        title: '<span class="text-slate-800 text-base font-bold">Menghapus Data...</span>',
+        html: '<p class="text-xs text-slate-500">Mohon tunggu, sedang menghapus aktivitas dari Supabase.</p>',
+        allowOutsideClick: false,
+        allowEscapeKey: false,
+        showConfirmButton: false,
+        customClass: { popup: 'rounded-3xl p-5' },
+        didOpen: () => Swal.showLoading()
+      });
+
+      try {
+        const res = await callBackend('deleteDailyActivityAdmin', {
+          pin: adminSessionPin,
+          idAktivitas: idAktivitas
+        });
+
+        if (res && res.success) {
+          const dFilter = document.getElementById('admin-act-filter-date')?.value || 'ALL';
+          await loadAdminActivities(dFilter || 'ALL');
+          Swal.fire({
+            icon: 'success',
+            title: '<span class="text-slate-800 text-lg font-bold">Berhasil Dihapus!</span>',
+            text: res.message,
+            confirmButtonColor: '#0F3562',
+            customClass: {
+              popup: 'rounded-3xl p-5',
+              confirmButton: 'rounded-xl text-xs font-semibold px-5 py-2.5'
+            }
+          });
+        } else {
+          Swal.fire({
+            icon: 'error',
+            title: '<span class="text-slate-800 text-base font-bold">Gagal Menghapus</span>',
+            text: (res && res.message) || 'Terjadi kesalahan.',
+            confirmButtonColor: '#0F3562',
+            customClass: { popup: 'rounded-3xl p-5' }
+          });
+        }
+      } catch (err) {
+        Swal.fire({
+          icon: 'error',
+          title: '<span class="text-slate-800 text-base font-bold">Error Koneksi</span>',
+          text: err.message,
+          confirmButtonColor: '#0F3562',
+          customClass: { popup: 'rounded-3xl p-5' }
+        });
+      }
+    };
 
     async function loadAdminProgressCards() {
       const grid = document.getElementById('admin-progress-grid');
@@ -4016,6 +4469,8 @@
       });
 
       document.getElementById('btn-refresh-stat')?.addEventListener('click', () => {
+        const selectProg = document.getElementById('stat-filter-program');
+        if (selectProg) selectProg.value = '';
         loadAdminStatistik(true);
       });
 
@@ -4280,8 +4735,6 @@
 
         loadAdminProgressCards();
       });
-
-      // document.getElementById('btn-refresh-progress')?.addEventListener('click', loadAdminProgressCards);
 
       // CRUD Peserta Admin
       document.getElementById('btn-toggle-student-form')?.addEventListener('click', () => {
