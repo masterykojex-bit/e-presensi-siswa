@@ -776,7 +776,7 @@
               <label class="block text-xs font-semibold text-slate-600 mb-1">ID Spreadsheet Database</label>
               <div class="flex gap-2">
                 <input type="text" id="set-spreadsheet-id" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-mono">
-                <a id="link-open-spreadsheet" href="https://docs.google.com/spreadsheets/d/1KtC99JnvHIr8LucdPinpVzj3SN-iV8Inagk0CzHq9Fw/edit" target="_blank"
+                <a id="link-open-spreadsheet" href="https://docs.google.com/spreadsheets/d/1KtC99JnvHIr8LucdPinpVzj3SN-iV8Inagk0CzHq9Fw/edit" target="_blank" rel="noopener noreferrer"
                   class="px-3 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex-shrink-0">
                   Buka
                 </a>
@@ -784,14 +784,29 @@
             </div>
           </div>
 
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">ID Folder Drive Bukti Absensi</label>
-            <div class="flex gap-2">
-              <input type="text" id="set-folder-id" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-mono">
-              <a id="link-open-drive" href="https://drive.google.com/drive/folders/1K8mfLaoK8Uzj1HgWgi-8-TDZ-31Ocztz" target="_blank"
-                class="px-3 py-2.5 rounded-xl bg-[#0F3562] hover:bg-[#0b284b] text-white text-xs font-semibold flex-shrink-0">
-                Buka
-              </a>
+          <!-- Baris Folder Drive: Bukti Absensi & Foto Profil berdampingan -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">ID Folder Drive Bukti Absensi</label>
+              <div class="flex gap-2">
+                <input type="text" id="set-folder-id" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-mono">
+                <a id="link-open-drive" href="https://drive.google.com/drive/folders/1K8mfLaoK8Uzj1HgWgi-8-TDZ-31Ocztz" target="_blank" rel="noopener noreferrer"
+                  class="px-3 py-2.5 rounded-xl bg-[#0F3562] hover:bg-[#0b284b] text-white text-xs font-semibold flex-shrink-0">
+                  Buka
+                </a>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">ID Folder Drive Foto Profil</label>
+              <div class="flex gap-2">
+                <input type="text" id="set-profile-folder-id" value="1IrE5_aeKSGCyIsk4R2kvB7LDU9VyBYTo" readonly
+                  class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-mono bg-slate-50 text-slate-600">
+                <a id="link-open-profile-drive" href="https://google.com" target="_blank" rel="noopener noreferrer"
+                  class="px-3 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold flex-shrink-0">
+                  Buka
+                </a>
+              </div>
             </div>
           </div>
 
@@ -802,32 +817,23 @@
           </div>
         </form>
 
-        <!-- Panel Utilitas Database & Folder Drive -->
-        <div class="pt-4 mt-4 border-t border-slate-200 space-y-3">
-          <h5 class="text-xs font-bold text-slate-700 uppercase tracking-wider">Utilitas & Integrasi Cloud</h5>
-          
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <!-- Tombol Buka Folder Foto Profil Drive -->
-            <a id="btn-open-profile-folder" href="https://google.com" target="_blank" rel="noopener noreferrer"
-               class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-[#0F3562] text-xs font-semibold transition-colors">
-              <svg class="w-4 h-4 text-sky-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"></path>
-              </svg>
-              Buka Folder Foto Profil
-            </a>
-
-            <!-- Tombol Sinkronisasi Sheets ke Supabase -->
+        <!-- Panel Sinkronisasi Database (Terpisah & Jelas) -->
+        <div class="mt-4 pt-4 border-t border-slate-200">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-indigo-50/60 p-3.5 rounded-2xl border border-indigo-100">
+            <div>
+              <h5 class="text-xs font-bold text-slate-800">Sinkronisasi Database Supabase</h5>
+              <p class="text-[11px] text-slate-500 mt-0.5 leading-relaxed">
+                Salin & perbarui data Siswa, Absensi, dan Aktivitas Harian dari Google Sheets ke Supabase.
+              </p>
+            </div>
             <button id="btn-sync-supabase" type="button"
-               class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition-colors cursor-pointer">
+               class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition-colors cursor-pointer flex-shrink-0">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
               </svg>
               Sinkron Data ke Supabase
             </button>
           </div>
-          <p class="text-[11px] text-slate-400">
-            Gunakan tombol sinkronisasi untuk menyalin pembaruan data Siswa, Absensi, & Aktivitas dari Google Sheets ke Supabase selama masa transisi.
-          </p>
         </div>
       </div>
 
