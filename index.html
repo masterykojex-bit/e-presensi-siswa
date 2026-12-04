@@ -3776,26 +3776,58 @@
       let chartProgramInst = null;
 
       async function loadAdminStatistik(forceReload = false) {
-        if (forceReload || !allRekapRecordsCache || allRekapRecordsCache.length === 0) {
-          try {
-            const res = await callBackend('getAttendanceRecords', { pin: adminSessionPin, dateFilter: 'ALL' });
-            if (res && res.success) {
-              allRekapRecordsCache = res.records || [];
-            }
-          } catch (e) {
-            showToast('error', 'Gagal memuat data statistik: ' + e.message);
-            return;
+        try {
+          // Jalankan pengambilan data presensi & daftar siswa secara bersamaan jika cache belum siap
+          const promises = [];
+
+          if (forceReload || !allRekapRecordsCache || allRekapRecordsCache.length === 0) {
+            promises.push(
+              callBackend('getAttendanceRecords', { pin: adminSessionPin, dateFilter: 'ALL' }).then(res => {
+                if (res && res.success) allRekapRecordsCache = res.records || [];
+              })
+            );
           }
+
+          // Pastikan daftar master siswa termuat agar getProgramByRecord(r) bisa menemukan nama programnya
+          if (forceReload || typeof allStudentsCache === 'undefined' || !allStudentsCache || allStudentsCache.length === 0) {
+            promises.push(
+              callBackend('getAllStudents', { pin: adminSessionPin }).then(res => {
+                if (res && res.success && res.students) {
+                  window.allStudentsCache = res.students;
+                  // Perbarui peta NIK -> Program jika aplikasi Anda memakai objek map
+                  if (typeof studentProgramMap !== 'undefined') {
+                    res.students.forEach(s => { studentProgramMap[s.nik] = s.program; });
+                  }
+                }
+              })
+            );
+          }
+
+          if (promises.length > 0) {
+            await Promise.all(promises);
+          }
+        } catch (e) {
+          showToast('error', 'Gagal memuat data statistik: ' + e.message);
+          return;
         }
 
+        // Isi dropdown filter program dari gabungan data siswa & rekap
         const selectProg = document.getElementById('stat-filter-program');
         if (selectProg) {
           const currentVal = selectProg.value;
           const progSet = new Set();
+
+          // Ambil dari master siswa terlebih dahulu agar semua program pasti muncul
+          (window.allStudentsCache || []).forEach(s => {
+            if (s.program && s.program !== '-') progSet.add(s.program.trim());
+          });
+
+          // Tambahkan juga dari hasil pencocokan rekap
           (allRekapRecordsCache || []).forEach(r => {
             const p = getProgramByRecord(r);
-            if (p && p !== '-') progSet.add(p);
+            if (p && p !== '-') progSet.add(p.trim());
           });
+
           selectProg.innerHTML = '<option value="">Semua Program Pelatihan</option>' +
             Array.from(progSet).sort().map(p => `<option value="${p}">${p}</option>`).join('');
           selectProg.value = currentVal;
